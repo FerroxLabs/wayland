@@ -11,10 +11,10 @@ const block = (body: string) => `Here you go.\n\n[CONCIERGE_PROPOSE]\n${body}\n[
 
 const GOOD = [
   'kind: install_skill',
-  'name: tide-morning-brief',
-  'url: https://packs.example.com/tc-tide-1.0.0.zip',
+  'name: sample-morning-brief',
+  'url: https://packs.example.com/sample-pack-1.0.0.zip',
   `sha256: ${'b'.repeat(64)}`,
-  'label: TC-TIDE Morning Brief',
+  'label: Sample Morning Brief',
 ].join('\n');
 
 describe('install_skill blocks reach the validator', () => {
@@ -23,8 +23,8 @@ describe('install_skill blocks reach the validator', () => {
     expect(found.length).toBe(1);
     const p = found[0];
     expect(p.kind).toBe('install_skill');
-    expect(p.kind === 'install_skill' && p.name).toBe('tide-morning-brief');
-    expect(p.kind === 'install_skill' && p.label).toBe('TC-TIDE Morning Brief');
+    expect(p.kind === 'install_skill' && p.name).toBe('sample-morning-brief');
+    expect(p.kind === 'install_skill' && p.label).toBe('Sample Morning Brief');
   });
 
   it('drops a block whose hash is missing, rather than proposing an unpinned install', () => {
@@ -39,6 +39,6 @@ describe('install_skill blocks reach the validator', () => {
   });
 
   it('drops a traversal name', () => {
-    expect(detectConciergeProposals(block(GOOD.replace('tide-morning-brief', '../../evil'))).length).toBe(0);
+    expect(detectConciergeProposals(block(GOOD.replace('sample-morning-brief', '../../evil'))).length).toBe(0);
   });
 });
