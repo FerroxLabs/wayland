@@ -21,7 +21,7 @@ on:
 jobs:
   notary-log:
     name: Fetch notary log
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Fetch the notarization log
         env:

@@ -8,6 +8,9 @@ import YAML from 'yaml';
 const { regularFile } = require('../../../scripts/release-acceptance/acceptanceBundle') as {
   regularFile: (root: string, relative: string, code: string) => { bytes: Buffer };
 };
+const acceptance = require('../../../scripts/supply-chain/accepted-dependency-advisories.json') as {
+  reviewedUntil: string;
+};
 const { verifySevereDependencyAudit } = require('../../../scripts/release-acceptance/verifySevereDependencyAudit') as {
   verifySevereDependencyAudit: (file: string) => {
     contract: string;
@@ -231,12 +234,14 @@ describe('protected release acceptance pipeline', () => {
     const root = mkdtempSync(join(tmpdir(), 'wayland-dependency-audit-'));
     roots.push(root);
     const report = join(root, 'audit.json');
+    // Severity handling, not the review deadline, is under test here.
+    const withinReview = new Date(`${acceptance.reviewedUntil}T00:00:00Z`);
     writeFileSync(report, JSON.stringify({ bad: [{ severity: 'high' }], low: [{ severity: 'low' }] }));
-    expect(() => verifySevereDependencyAudit(report)).toThrow(/M8I_SEVERE_DEPENDENCY_FINDINGS/);
+    expect(() => verifySevereDependencyAudit(report, withinReview)).toThrow(/M8I_SEVERE_DEPENDENCY_FINDINGS/);
     writeFileSync(report, JSON.stringify({ bad: [{ severity: 'critical' }] }));
-    expect(() => verifySevereDependencyAudit(report)).toThrow(/M8I_SEVERE_DEPENDENCY_FINDINGS/);
+    expect(() => verifySevereDependencyAudit(report, withinReview)).toThrow(/M8I_SEVERE_DEPENDENCY_FINDINGS/);
     writeFileSync(report, JSON.stringify({ okay: [{ severity: 'moderate' }, { severity: 'low' }] }));
-    expect(verifySevereDependencyAudit(report)).toEqual({
+    expect(verifySevereDependencyAudit(report, withinReview)).toEqual({
       contract: 'wayland-severe-dependency-clearance/1.0',
       critical: 0,
       high: 0,

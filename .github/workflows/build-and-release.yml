@@ -371,7 +371,7 @@ jobs:
   # This is what stops the "ship, then find out" cycle.
   release-smoke-gate:
     name: Release Smoke Gate (macOS install)
-    runs-on: macos-14
+    runs-on: macos-15
     needs: [release]
     permissions:
       contents: read
