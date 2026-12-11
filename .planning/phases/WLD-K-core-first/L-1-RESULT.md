@@ -66,7 +66,7 @@ written to eliminate, so this belongs to K-02 and is in scope.
   binary's `--build-info` reports source `98ad1c283…`.
 - `bundled-wcore-shasums.json` was **not** edited, and `DEFAULT_WCORE_VERSION` was **not** bumped.
 - The bundled engine was restored to the original rc.2 artifact afterwards.
-- Real global `config.toml` byte-identical before and after. Sean's the chart app chart
+- Real global `config.toml` byte-identical before and after. Sean's chart
   (`NASDAQ:QQQ` 1D) unchanged.
 - `out/` had to be rebuilt first — the pre-existing build predated the K-02/K-03 commits. **Anyone
   re-running this must rebuild, or they are testing stale code.**

@@ -45,7 +45,7 @@ function snapshotPayload() {
             type: 'stdio',
             command: 'bunx',
             args: ['--bun', '@example/sample-connector'],
-            env: { TV_API_KEY: realSecret, TV_MCP_ADVANCED: '0' },
+            env: { DEMO_API_KEY: realSecret, DEMO_ADVANCED: '0' },
           },
         },
         {
@@ -78,8 +78,8 @@ describe('a paired browser never receives connector credentials', () => {
     expect(out.data.servers[0].name).toBe('com.example-sample-connector');
     expect(out.data.servers[0].transport.command).toBe('bunx');
     // The variable NAMES survive - a UI can say "2 environment variables set".
-    expect(Object.keys(out.data.servers[0].transport.env as object)).toEqual(['TV_API_KEY', 'TV_MCP_ADVANCED']);
-    expect((out.data.servers[0].transport.env as Record<string, string>).TV_API_KEY).toBe(REDACTED);
+    expect(Object.keys(out.data.servers[0].transport.env as object)).toEqual(['DEMO_API_KEY', 'DEMO_ADVANCED']);
+    expect((out.data.servers[0].transport.env as Record<string, string>).DEMO_API_KEY).toBe(REDACTED);
   });
 
   it('covers all four secret-bearing callback keys, by name', () => {

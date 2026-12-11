@@ -406,8 +406,8 @@ Suggest a line in the 0.13.0 release note telling host authors they must consume
 - **`HYDRATED_TOOLS_CAP = 64`** (`engine.rs:1029`) with evict-oldest at
   `:17035-17043` plus the MCP-budget demotion at `:16938-16961`: hydrating past
   the cap silently un-admits earlier tools. Same failure surface, next report.
-- Sean's `config.toml` carries **two** the connector entries —
-  `[mcp.servers.the connector]` and `[mcp.servers."com.ferroxlabs-the connector"]`.
+- Sean's `config.toml` carries **two** connector entries —
+  `[mcp.servers.connector]` and `[mcp.servers."com.ferroxlabs-connector"]`.
   Flagging, not diagnosing.
 
 ---

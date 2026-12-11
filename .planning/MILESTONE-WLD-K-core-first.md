@@ -13,7 +13,7 @@ make Wayland Core the path a non-technical user actually succeeds on.
 
 | fact                                   | status                                                                                                                                          |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| the connector 2.2.2                    | published; installs from the Library; 101 tools; **exonerated**                                                                                 |
+| The connector 2.2.2                    | published; installs from the Library; 101 tools; **exonerated**                                                                                 |
 | W-0 (ToolSearch cannot see MCP tools)  | **FIXED** in Core rc.2, verified standalone end to end                                                                                          |
 | Desktop + Wayland Core on 0.12.25      | works: engine boots, MCP connects, ToolSearch runs, tools callable                                                                              |
 | Desktop + Wayland Core on 0.12.26-rc.2 | **BROKEN** — every turn dies at bootstrap                                                                                                       |
