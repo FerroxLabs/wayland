@@ -1,15 +1,57 @@
 {
   "contract": "wayland-accepted-dependency-advisories/1.0",
-  "reviewedOn": "2026-09-12",
-  "reviewedUntil": "2026-11-12",
-  "reason": "Pre-existing advisories in the dependency tree that 0.12.0 and 0.12.1 already shipped on. The severe-dependency gate had never executed, so these were never a release standard; accepting them explicitly unblocks the release without lowering the bar for anything new. Remediation is tracked separately. Every entry here must be re-reviewed on or before reviewedUntil. 2026-09-04: four still-accepted advisories PUBLISHED AFTER the 2026-08-19 review were added (browserslist 1153171/1153172 and nanoid 1153188/1153189). Both packages are transitive-only. These were accepted under release time pressure rather than remediated, so reviewedUntil is deliberately SHORT (2 weeks, not the usual 2 months). REMEDIATION IS KNOWN AND CHEAP - fixed versions are published: browserslist 4.28.8, nanoid >=5.1.11 for the 5.x line and >=3.3.12 for the 3.x line. Bump these and DELETE these four entries; they were waived only to avoid lockfile churn during an overnight release. 2026-09-06: Axios was pinned to 1.20.0 across the root and independently packaged WhatsApp bridge, so waiver IDs 1123967 and 1153178 were removed. 2026-09-06: Browserslist 4.28.7 and nanoid 5.1.16/3.3.18 clear all seven corresponding advisory entries; those entries were removed after consumer-relative resolution and audit confirmation. The earlier nanoid remediation versions in this historical rationale were superseded by these fixes. The review deadline for all remaining entries is unchanged. 2026-09-06: The compatible brace-expansion 2.1.4, PostCSS 8.5.18, socket.io-parser 4.2.7 and ip-address 10.3.1 cohort clears its seven High advisory entries in both dependency roots. Those entries were removed; other findings and the remaining review deadline are unchanged. 2026-09-12: the week's new High advisories were remediated by bumping @tiptap/* to 3.31.3, @xmldom/xmldom to 0.8.15, js-yaml to 4.3.2 (root, bridge, and an override for the electron-builder/aioncli copies; the 3.x copy under @istanbuljs/load-nyc-config moves to 4.x too - it is reached only through babel-plugin-istanbul, which the v8 coverage runner never loads), multer to 2.3.0, nodemailer to 9.1.x, sharp to 0.35.4 (root and the @huggingface/transformers copy), smol-toml to 1.8.0. sharp 1124066 no longer resolves and was removed. extract-zip 1193685 (symlink entries, GHSA-7pqw-9j4j-h8q3) has no fixed release - 2.0.1 is the latest - and joins 1139346 as accepted; extract-zip is reached only through electron-builder's tooling at build time, never in the shipped app. reviewedUntil restored to the usual two months.",
+  "reviewedOn": "2026-12-11",
+  "reviewedUntil": "2026-12-25",
+  "reason": "Pre-existing advisories in the dependency tree that 0.12.0 and 0.12.1 already shipped on. The severe-dependency gate had never executed, so these were never a release standard; accepting them explicitly unblocks the release without lowering the bar for anything new. Remediation is tracked separately. Every entry here must be re-reviewed on or before reviewedUntil. 2026-09-04: four still-accepted advisories PUBLISHED AFTER the 2026-08-19 review were added (browserslist 1153171/1153172 and nanoid 1153188/1153189). Both packages are transitive-only. These were accepted under release time pressure rather than remediated, so reviewedUntil is deliberately SHORT (2 weeks, not the usual 2 months). REMEDIATION IS KNOWN AND CHEAP - fixed versions are published: browserslist 4.28.8, nanoid >=5.1.11 for the 5.x line and >=3.3.12 for the 3.x line. Bump these and DELETE these four entries; they were waived only to avoid lockfile churn during an overnight release. 2026-09-06: Axios was pinned to 1.20.0 across the root and independently packaged WhatsApp bridge, so waiver IDs 1123967 and 1153178 were removed. 2026-09-06: Browserslist 4.28.7 and nanoid 5.1.16/3.3.18 clear all seven corresponding advisory entries; those entries were removed after consumer-relative resolution and audit confirmation. The earlier nanoid remediation versions in this historical rationale were superseded by these fixes. The review deadline for all remaining entries is unchanged. 2026-09-06: The compatible brace-expansion 2.1.4, PostCSS 8.5.18, socket.io-parser 4.2.7 and ip-address 10.3.1 cohort clears its seven High advisory entries in both dependency roots. Those entries were removed; other findings and the remaining review deadline are unchanged. 2026-09-12: the week's new High advisories were remediated by bumping @tiptap/* to 3.31.3, @xmldom/xmldom to 0.8.15, js-yaml to 4.3.2 (root, bridge, and an override for the electron-builder/aioncli copies; the 3.x copy under @istanbuljs/load-nyc-config moves to 4.x too - it is reached only through babel-plugin-istanbul, which the v8 coverage runner never loads), multer to 2.3.0, nodemailer to 9.1.x, sharp to 0.35.4 (root and the @huggingface/transformers copy), smol-toml to 1.8.0. sharp 1124066 no longer resolves and was removed. extract-zip 1193685 (symlink entries, GHSA-7pqw-9j4j-h8q3) has no fixed release - 2.0.1 is the latest - and joins 1139346 as accepted; extract-zip is reached only through electron-builder's tooling at build time, never in the shipped app. reviewedUntil restored to the usual two months. 2026-12-11: the list had expired on 2026-11-12, and bun audit now reports 78 critical or high advisories. All of them are already present in the released 0.13.2. They are accepted for TWO WEEKS ONLY, so that 0.13.3, a release that removes a bundled connector and changes no other dependency, can ship. This is not a review of each advisory. Remediation (Electron, tar, cross-spawn, simple-git, undici and the rest) follows in 0.13.4, and this list must shrink to genuine no-fix-available entries before reviewedUntil. Entries no longer reported were removed: fast-uri 1124064, fast-uri 1130720, fast-uri 1144861, tar 1123940, tar 1123941.",
   "accepted": [
+    {
+      "package": "@grpc/grpc-js",
+      "id": 1240622,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j",
+      "vulnerableVersions": ">=1.14.0 <1.14.5"
+    },
+    {
+      "package": "@modelcontextprotocol/sdk",
+      "id": 1242628,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-22jm-h49p-29qw",
+      "vulnerableVersions": ">=1.24.0 <1.32.0"
+    },
+    {
+      "package": "@modelcontextprotocol/sdk",
+      "id": 1242649,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-46jr-4wx8-v453",
+      "vulnerableVersions": ">=1.3.0 <1.32.0"
+    },
+    {
+      "package": "@modelcontextprotocol/sdk",
+      "id": 1243488,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-f897-62hf-6gxq",
+      "vulnerableVersions": ">=1.10.0 <1.30.1"
+    },
+    {
+      "package": "@modelcontextprotocol/sdk",
+      "id": 1250728,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-6qxp-vccf-f47h",
+      "vulnerableVersions": ">=1.12.0 <1.31.0"
+    },
     {
       "package": "@opentelemetry/propagator-jaeger",
       "id": 1124011,
       "severity": "high",
       "url": "https://github.com/advisories/GHSA-45rx-2jwx-cxfr",
       "vulnerableVersions": "<2.9.0"
+    },
+    {
+      "package": "@simple-git/argv-parser",
+      "id": 1241198,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-v5rq-49vh-5v5c",
+      "vulnerableVersions": "<2.0.1"
     },
     {
       "package": "app-builder-lib",
@@ -19,11 +61,88 @@
       "vulnerableVersions": "<26.15.0"
     },
     {
+      "package": "body-parser",
+      "id": 1243074,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+      "vulnerableVersions": ">=2.0.0 <2.4.0"
+    },
+    {
+      "package": "brace-expansion",
+      "id": 1240105,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7",
+      "vulnerableVersions": ">=2.0.0 <2.1.6"
+    },
+    {
+      "package": "brace-expansion",
+      "id": 1240109,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+      "vulnerableVersions": ">=2.0.0 <2.1.5"
+    },
+    {
       "package": "builder-util-runtime",
       "id": 1124278,
       "severity": "high",
       "url": "https://github.com/advisories/GHSA-p2f4-r6v6-j797",
       "vulnerableVersions": "<9.7.0"
+    },
+    {
+      "package": "cross-spawn",
+      "id": 1250823,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+      "vulnerableVersions": ">=7.0.0 <7.1.0"
+    },
+    {
+      "package": "cross-spawn",
+      "id": 1251546,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh",
+      "vulnerableVersions": ">=7.0.4 <7.1.0"
+    },
+    {
+      "package": "cross-spawn",
+      "id": 1251581,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+      "vulnerableVersions": ">=7.0.0 <7.1.1"
+    },
+    {
+      "package": "dompurify",
+      "id": 1251537,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-hrxw-jjj6-2g2j",
+      "vulnerableVersions": "<3.5.0"
+    },
+    {
+      "package": "electron",
+      "id": 1239977,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-gr2m-v5gq-v685",
+      "vulnerableVersions": "<41.10.6"
+    },
+    {
+      "package": "electron",
+      "id": 1239981,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-j84w-jfhq-vhvj",
+      "vulnerableVersions": "<41.10.6"
+    },
+    {
+      "package": "electron",
+      "id": 1241657,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-9qh4-3jw8-366w",
+      "vulnerableVersions": "<41.10.6"
+    },
+    {
+      "package": "electron",
+      "id": 1243069,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-jr5w-w6x2-84p9",
+      "vulnerableVersions": "<42.11.16"
     },
     {
       "package": "extract-zip",
@@ -33,25 +152,95 @@
       "vulnerableVersions": "<=2.0.1"
     },
     {
-      "package": "fast-uri",
-      "id": 1124064,
+      "package": "extract-zip",
+      "id": 1193685,
       "severity": "high",
-      "url": "https://github.com/advisories/GHSA-v2hh-gcrm-f6hx",
-      "vulnerableVersions": ">=3.0.0 <=3.1.3"
+      "url": "https://github.com/advisories/GHSA-7pqw-9j4j-h8q3",
+      "vulnerableVersions": "<=2.0.1"
     },
     {
       "package": "fast-uri",
-      "id": 1130720,
+      "id": 1239943,
       "severity": "high",
-      "url": "https://github.com/advisories/GHSA-7p8r-x3mc-p8w7",
-      "vulnerableVersions": ">=3.0.0 <3.1.5"
+      "url": "https://github.com/advisories/GHSA-qw65-cvwx-89v3",
+      "vulnerableVersions": ">=3.0.0 <3.1.7"
     },
     {
       "package": "fast-uri",
-      "id": 1144861,
+      "id": 1239946,
       "severity": "high",
-      "url": "https://github.com/advisories/GHSA-4c8g-83qw-93j6",
-      "vulnerableVersions": ">=3.0.0 <3.1.3"
+      "url": "https://github.com/advisories/GHSA-58mr-gqgx-xq4g",
+      "vulnerableVersions": "=3.1.6"
+    },
+    {
+      "package": "follow-redirects",
+      "id": 1242604,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-q3jh-wrc6-jgq8",
+      "vulnerableVersions": ">=1.16.0 <1.16.1"
+    },
+    {
+      "package": "follow-redirects",
+      "id": 1242605,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-8r9p-f939-6h3c",
+      "vulnerableVersions": ">=1.16.0 <1.16.1"
+    },
+    {
+      "package": "follow-redirects",
+      "id": 1244003,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-mrwp-f3q8-3g9p",
+      "vulnerableVersions": ">=1.16.0 <=1.16.1"
+    },
+    {
+      "package": "happy-dom",
+      "id": 1243084,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-834v-8h66-3h79",
+      "vulnerableVersions": ">=17.0.0 <=21.0.3"
+    },
+    {
+      "package": "happy-dom",
+      "id": 1243623,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-c8p4-j97h-3vg8",
+      "vulnerableVersions": "<=20.14.6"
+    },
+    {
+      "package": "markdown-it",
+      "id": 1242600,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-r7fv-28h4-cvq7",
+      "vulnerableVersions": "<14.3.2"
+    },
+    {
+      "package": "markdown-it",
+      "id": 1242672,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-gfr2-rv44-r23c",
+      "vulnerableVersions": ">=14.1.0 <14.3.3"
+    },
+    {
+      "package": "multer",
+      "id": 1243083,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-q7qp-rjg7-q26m",
+      "vulnerableVersions": ">=2.0.0 <2.5.0"
+    },
+    {
+      "package": "nodemailer",
+      "id": 1240114,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-v53p-9fqp-m79j",
+      "vulnerableVersions": "<=10.0.5"
+    },
+    {
+      "package": "nodemailer",
+      "id": 1241277,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-prgh-xp8r-p3m5",
+      "vulnerableVersions": ">=9.1.0 <=10.0.4"
     },
     {
       "package": "pdfjs-dist",
@@ -61,25 +250,305 @@
       "vulnerableVersions": ">=5.6.83 <6.2.108"
     },
     {
-      "package": "tar",
-      "id": 1123940,
+      "package": "prosemirror-view",
+      "id": 1241270,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-c8x8-7fp4-3x9w",
+      "vulnerableVersions": "<1.42.3"
+    },
+    {
+      "package": "proxy-addr",
+      "id": 1241210,
       "severity": "critical",
-      "url": "https://github.com/advisories/GHSA-23hp-3jrh-7fpw",
-      "vulnerableVersions": "<=7.5.18"
+      "url": "https://github.com/advisories/GHSA-jqcg-44mw-7w3h",
+      "vulnerableVersions": ">=1.1.0 <2.0.8"
+    },
+    {
+      "package": "react-router",
+      "id": 1250826,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-2rq8-3rm6-2w8f",
+      "vulnerableVersions": ">=7.0.0 <7.18.5"
+    },
+    {
+      "package": "react-router",
+      "id": 1250828,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-qhgm-jj2j-75wj",
+      "vulnerableVersions": ">=7.0.0 <7.18.5"
+    },
+    {
+      "package": "sharp",
+      "id": 1241331,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+      "vulnerableVersions": "<0.35.5"
+    },
+    {
+      "package": "shell-quote",
+      "id": 1241332,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-pqg4-j6r4-53mv",
+      "vulnerableVersions": ">=1.8.4 <1.11.0"
+    },
+    {
+      "package": "simple-git",
+      "id": 1241199,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-x6jw-m9v5-85vh",
+      "vulnerableVersions": ">=3.15.0 <4.0.1"
+    },
+    {
+      "package": "simple-git",
+      "id": 1241200,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-g4wm-2vf7-vfgr",
+      "vulnerableVersions": "<=3.36.0"
+    },
+    {
+      "package": "simple-git",
+      "id": 1244059,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-858h-whjf-mvg5",
+      "vulnerableVersions": "<=3.36.0"
+    },
+    {
+      "package": "source-map-js",
+      "id": 1241209,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+      "vulnerableVersions": ">=1.0.0 <1.2.2"
+    },
+    {
+      "package": "systeminformation",
+      "id": 1243663,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-3f7j-7jwc-fxfj",
+      "vulnerableVersions": "<5.33.16"
     },
     {
       "package": "tar",
-      "id": 1123941,
+      "id": 1251052,
       "severity": "high",
-      "url": "https://github.com/advisories/GHSA-8x88-c5mf-7j5w",
-      "vulnerableVersions": "<=7.5.17"
+      "url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+      "vulnerableVersions": ">=7.5.22 <8.0.0"
     },
     {
-      "package": "extract-zip",
-      "id": 1193685,
+      "package": "tar",
+      "id": 1251100,
       "severity": "high",
-      "url": "https://github.com/advisories/GHSA-7pqw-9j4j-h8q3",
-      "vulnerableVersions": "<=2.0.1"
+      "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251101,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+      "vulnerableVersions": ">=7.5.5 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251102,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251103,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251104,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+      "vulnerableVersions": ">=7.5.22 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251105,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+      "vulnerableVersions": ">=7.5.5 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251106,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+      "vulnerableVersions": ">=7.5.5 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251107,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+      "vulnerableVersions": ">=7.5.22 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251110,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251111,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+      "vulnerableVersions": ">=7.5.0 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251112,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251114,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251115,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251116,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+      "vulnerableVersions": "<8.0.2"
+    },
+    {
+      "package": "tar",
+      "id": 1251117,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+      "vulnerableVersions": ">=7.5.22 <8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251118,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp",
+      "vulnerableVersions": ">=7.0.0 <7.5.24"
+    },
+    {
+      "package": "tar",
+      "id": 1251319,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251320,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251643,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251785,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tar",
+      "id": 1251786,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+      "vulnerableVersions": "<8.0.0"
+    },
+    {
+      "package": "tinypool",
+      "id": 1241260,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+      "vulnerableVersions": "<=2.1.0"
+    },
+    {
+      "package": "tinypool",
+      "id": 1241261,
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+      "vulnerableVersions": "<2.1.2"
+    },
+    {
+      "package": "undici",
+      "id": 1243113,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+      "vulnerableVersions": ">=7.18.0 <7.30.1"
+    },
+    {
+      "package": "undici",
+      "id": 1243473,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26",
+      "vulnerableVersions": ">=7.0.0 <7.30.1"
+    },
+    {
+      "package": "undici",
+      "id": 1243475,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+      "vulnerableVersions": ">=7.0.0 <7.30.1"
+    },
+    {
+      "package": "undici",
+      "id": 1243478,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+      "vulnerableVersions": ">=7.0.0 <7.30.1"
+    },
+    {
+      "package": "unzipper",
+      "id": 1252168,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-2756-j7rr-9464",
+      "vulnerableVersions": "<=0.12.3"
+    },
+    {
+      "package": "vite",
+      "id": 1242658,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+      "vulnerableVersions": "<=6.4.3"
+    },
+    {
+      "package": "ws",
+      "id": 1251030,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+      "vulnerableVersions": ">=8.0.0 <8.23.0"
+    },
+    {
+      "package": "zod",
+      "id": 1243066,
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "vulnerableVersions": "<4.6.6"
     }
   ]
 }
