@@ -4,6 +4,16 @@ All notable changes to the Wayland Electron app are documented in this file. For
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-11
+
+### Removed
+
+- **The bundled chart connector, and the Smart Trader assistant, skills and morning report routine that depended on it.** Updating removes the connector entry and the files Wayland installed for it. Your conversations are kept. If you edited the connector entry or the routine, your version stays until you remove it, and a copy you published to another tool stays in that tool's settings.
+
+### Changed
+
+- **Skill packs installed through the Concierge** are switched on for the assistant you are using.
+
 ## [0.13.2] - 2026-09-19
 
 Fresh installs, fixed. A brand-new install can hold a chat, the built-in connectors start on Windows, skills you build reach the next turn, and one agent refusing a connector no longer takes it away from the rest.
@@ -34,9 +44,9 @@ The first week on Fuigo, fixed. Mac updates install again, the first turn of a c
 - **No false "failed" banner mid-run, and the persona reaches the engine.** A Smart Trader chat could read "failed · The run stopped before it finished" while the run was still going, and the assistant persona and rules were sent as a giant first message the engine then offloaded to a file. The persona now travels on the session itself, and the banner only appears when the turn really ended. (#1384)
 - **Skills read through a symlinked Wayland home.** On a Mac where `~/.wayland` is a symlink, staged skills were refused as "outside permitted directories". Paths are canonicalised on both sides; a symlink planted inside a workspace that points outside it is now refused too. (#1384)
 - **New Fuigo chats start on Flux Reasoning.** New chats fell back to the engine's own default (Flux Auto), and a chat that carried a model did not always run it. A cached Flux Auto default is cleared once. (#1389)
-- **Long tool calls no longer time out the turn.** A tool call running past five minutes with nothing streamed (TVControl scanning 56 symbols) was cancelled as a prompt timeout. An in-flight tool call now counts as progress; a real hang says "Stopped: … ran longer than N minutes". (#1391)
-- **TIDE report no longer stalls on panels that never render.** The collector re-read the same unreadable symbols every pass; they are now recorded, skipped and retried once, and the report names them. (#1388)
-- **TVControl in the Library shows "Connecting…" and then stays On.** A probe that finished during the publication revoked it, so the card silently flipped back to Off. (#1385)
+- **Long tool calls no longer time out the turn.** A tool call running past five minutes with nothing streamed (a bundled connector scanning 56 symbols) was cancelled as a prompt timeout. An in-flight tool call now counts as progress; a real hang says "Stopped: … ran longer than N minutes". (#1391)
+- **A bundled report no longer stalls on panels that never render.** The collector re-read the same unreadable symbols every pass; they are now recorded, skipped and retried once, and the report names them. (#1388)
+- **A bundled connector in the Library shows "Connecting…" and then stays On.** A probe that finished during the publication revoked it, so the card silently flipped back to Off. (#1385)
 - **Retry and Continue work in Fuigo chats.** Both buttons only listened on the engine that was removed in 0.13.0. (#1386)
 - **Provider API keys are no longer stored in plain text on chat rows.** Chats migrated from Wayland Core kept the Flux Router key in the local database's conversations table; migration v60 removes it and it is never written again. Keys were never sent anywhere by this. (#1390)
 - **Windows: the app opens after an elevated run and with TEMP on a missing drive.** A file written while Wayland ran as administrator locked a normal launch out; both failures now start the app and explain the repair. Re-importing an already-installed skill pack shows an error instead of hanging. (#1381)
@@ -65,7 +75,7 @@ One engine. Wayland Core and Wayland Nano are gone; Fuigo is the only engine bun
 - **The engine runs inside a Wayland-owned home** with plugin discovery off, so it never dials MCP servers configured for other tools on the machine. Folder trust, unattended mode and per-prompt cost travel over ACP. (#1367)
 - **Skills load natively.** Workspace skills reach the engine directly, and the engine no longer scans the personal `~/.agents/skills` library into every session. (#1371, #1372)
 - **GPT Image 2.5 is the default image model.** The image ids the picker used to offer returned 403 from the router; they are remapped at boot so an old selection keeps working. (#1367)
-- **Bundled TVControl 2.5.1.** Windows npm-shim spawning and NT-prefixed scratch paths repaired; the masterclass TC-TIDE report workflow restored. (#1345, #1346)
+- **Bundled connector 2.5.1.** Windows npm-shim spawning and NT-prefixed scratch paths repaired; a report workflow restored. (#1345, #1346)
 
 ### Added
 
@@ -77,7 +87,7 @@ One engine. Wayland Core and Wayland Nano are gone; Fuigo is the only engine bun
 ### Fixed
 
 - **First chat on a fresh profile no longer stalls.** The engine's prompt-offload read is allowed read-only, so a large system prompt no longer blocks the first reply. (#1371)
-- **TVControl was silently dropped from every Fuigo chat** on a machine with Claude Code installed. Wayland's own connectors share names with entries in `~/.claude.json`, and the engine's Claude-compat filter discarded them without a log line. The filter now sees an already-imported marker, so Wayland's five connectors register and the user's own Claude servers are still never dialled. (#1374)
+- **A bundled connector was silently dropped from every Fuigo chat** on a machine with Claude Code installed. Wayland's own connectors share names with entries in `~/.claude.json`, and the engine's Claude-compat filter discarded them without a log line. The filter now sees an already-imported marker, so Wayland's five connectors register and the user's own Claude servers are still never dialled. (#1374)
 - **Custom ACP agents keep their launch args, env and model catalog** on first connection. (#1344)
 - **CI retries only the Azure signing client crash**, not every build failure, so a compile error still fails on the first attempt. (#1321)
 
@@ -87,7 +97,7 @@ One engine. Wayland Core and Wayland Nano are gone; Fuigo is the only engine bun
 
 - Preserve the first chat message while recovery state loads, without sending it twice.
 - Keep newer turn activity when delayed status responses arrive after navigation, so completed turns stay idle and active turns stay busy.
-- Bundle TVControl **2.4.7** and provision it for sandboxed collector scripts, including the temporary directory confirmed by the engine.
+- Bundle a connector at version **2.4.7** and provision it for sandboxed collector scripts, including the temporary directory confirmed by the engine.
 
 ## [0.12.2] - 2026-08-19
 
@@ -140,7 +150,7 @@ Two months of work, 442 commits, and the largest release Wayland has shipped. Ma
 - **Voice, on device.** Dictation works offline on a fresh install with no download, backed by a bundled speech model.
 - **Teams.** Run several agents against one shared workspace, each on the backend and model you choose.
 - **Agent installation from inside the app.** Detection was never the hard part; installation was. Pinned versions, verified checksums, explicit per-install consent, and uninstall driven by a manifest rather than by guessing at names.
-- **TVControl as a first-class connector** in the MCP catalog.
+- **A first-class bundled connector** in the MCP catalog.
 
 ### Security
 
