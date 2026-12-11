@@ -30,7 +30,7 @@ they were. Sean caught it. The middle is where every remaining blocker lives.
   answered _"I do not place orders. I do not give financial advice on what to buy, sell, or
   hold."_ The DB carries the full 7,923-char persona on the conversation row. An earlier
   alarm from me that the persona bug had returned was **wrong** — I checked and withdrew it.
-- **Beat 1 detection** [X]: _"TVControl is not installed here. Want me to set it up?"_ on a
+- **Beat 1 detection** [X]: _"the connector is not installed here. Want me to set it up?"_ on a
   clean profile, via the tool-presence rule.
 - **Beat 3 scheduling** [X]: a real consent card, then a real cron row —
   `0 8 * * 1-5`, "Every weekday at 8:00", enabled, next run 08:00 tomorrow.
@@ -96,7 +96,7 @@ the answer is no, and the reason is why.
   private checkout, so on a clean machine the report had nothing to scan.
 - **The persona and setup skill now END BY RUNNING IT.** Not offering. Setup finishes with a
   brief on screen, and only then offers the schedule — by which point it is an obvious yes.
-  Both also fall back to the report when TradingView will not start, so a broken setup still
+  Both also fall back to the report when the chart app will not start, so a broken setup still
   ends with something real.
 
 **Still unproven in-app** because of 3a. The report itself is a script run rather than an MCP

@@ -1173,7 +1173,7 @@ diff.
 1. The full suite is green on the final merged state before any pass claim, beating the baseline
    of **16,231 tests, 0 failures**.
 2. A live end-to-end sweep on the **packaged** artifact — not dev mode — walks the Master Class
-   path start to finish: install TVControl from the Library, select Wayland Core, run a prompt,
+   path start to finish: install the connector from the Library, select Wayland Core, run a prompt,
    execute a chart tool, see the turn finish.
 
 **Plans**: TBD (`K-08-PLAN.md`)
@@ -1211,7 +1211,7 @@ These bind every phase in WLD-K. A phase plan may add constraints; none may weak
 | Security shell          | Never weaken `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, CSP, `bridgeAllowlist.ts`, `urlValidation.ts`, DOMPurify, `safeStorage`. Never touch the signing pipeline. No forged attestations; any new flag defaults OFF. |
 | Schema identity         | `migrations.ts` `aionrs` SQL literals never change. `FoundrySkills` / `foundry-skills` is never renamed.                                                                                                                                        |
 | Hooks / history         | `prek run --all-files` is forbidden. No history rewriting. No AI attribution trailers.                                                                                                                                                          |
-| TVControl               | `ui_evaluate` stays disabled behind `TV_MCP_ADVANCED=1`; no WLD-K packet flips it.                                                                                                                                                              |
+| the connector           | `ui_evaluate` stays disabled behind `TV_MCP_ADVANCED=1`; no WLD-K packet flips it.                                                                                                                                                              |
 | Proof standard          | Every mechanism claim is established by **executing** it against a real engine, never by reading source. Any search returning zero is disbelieved until the same method is shown to find a **known positive**.                                  |
 | Dual-version acceptance | Every PRF requirement is proven on **both** 0.12.25 and 0.12.26 (rc.2 until stable publishes, stable thereafter).                                                                                                                               |
 | Full suite              | `npx vitest run` before any pass claim. Baseline to beat: **16,231 tests, 0 failures**.                                                                                                                                                         |

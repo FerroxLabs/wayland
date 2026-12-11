@@ -110,7 +110,7 @@ migration path. If it is an abandoned experiment, ignore this section entirely.
 Desktop is shipping the interim fix now: move the launch profile out of the per-chat _project_ config
 and into the **global** config root the engine is already pointed at via `WAYLAND_HOME`. Verified by
 execution against 0.12.26-rc.2 — symlinks present, **no** trust flag, `[mcp] Connected to
-'tvcontrol': 101 tools`, turn completes. It also works on 0.12.25, so Desktop supports both engines
+'the connector': 101 tools`, turn completes. It also works on 0.12.25, so Desktop supports both engines
 and the pin can move whenever 0.12.26 publishes.
 
 That fix is deliberately interim. Two independent design reviews both concluded that a host-supplied,

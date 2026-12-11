@@ -10,10 +10,10 @@ The bar neither lane had met — _"one prompt in a fresh conversation causes the
 tool to actually execute"_ — is met on the rc.2 binary.
 
 ```
-[mcp] Connected to 'tvcontrol': 101 tools, resources=false
+[mcp] Connected to 'the connector': 101 tools, resources=false
 > ToolSearch({"query":"chart"})
   └> [{ "name": "tv_health_check",
-        "description": "Check CDP, TradingView market-data connection, ...",
+        "description": "Check CDP, the chart app market-data connection, ...",
         "status": "LOADED — this tool is now callable by name. Call it
                    directly on your next step; searching for it again
                    returns this same result and makes no progress." }]
@@ -42,7 +42,7 @@ callability signal was the better explanation, as you said.
 
 - `wayland-core 0.12.26` from `npm install -g @ferroxlabs/wayland-core@next`
 - isolated `WAYLAND_HOME`, `memory.enabled = false`
-- `@ferroxlabs/tvcontrol@2.2.2` over stdio, spawned via `npx -y`
+- `the bundled connector@2.2.2` over stdio, spawned via `npx -y`
 - `flux-pinned-claude-sonnet` through `flux-router`, burner key
 - `--auto-approve` (tier-0; the OS sandbox stays on — no `--dangerously-*` used)
 
@@ -116,10 +116,10 @@ and "MCP works", and it is what produced our false negative.
 With this in `<project>/.wayland/config.toml`:
 
 ```toml
-[mcp.servers.tvcontrol]
+[mcp.servers.the connector]
 transport = "stdio"
 command = "npx"
-args = ["-y", "@ferroxlabs/tvcontrol@2.2.2"]
+args = ["-y", "the bundled connector@2.2.2"]
 ```
 
 …there was **no `[mcp]` line in the output at all**, no connection, and ToolSearch
@@ -127,7 +127,7 @@ returned `No deferred tools matching "chart" found.` — reproducing the origina
 symptom perfectly, including the single-word miss.
 
 Moving that block **verbatim** to `$WAYLAND_HOME/config.toml` connected immediately:
-`[mcp] Connected to 'tvcontrol': 101 tools`.
+`[mcp] Connected to 'the connector': 101 tools`.
 
 Nothing else changed between the two runs.
 
@@ -163,7 +163,7 @@ Adding `-m` fixes it. Minor, but it makes `-p` look broken.
 The tokenizer requires **all** terms to match. So the model's natural first query:
 
 ```
-ToolSearch({"query":"chart_get_state TradingView chart symbol timeframe"})
+ToolSearch({"query":"chart_get_state the chart app chart symbol timeframe"})
   └> No deferred tools matching "…" found.
 ```
 
@@ -232,6 +232,6 @@ also explains the original empty-tools report.
 | `-p` without `-m`                          | DEFECT (D-3)                                                    |
 | Desktop bundling of an RC                  | blocked on our side, not yours                                  |
 
-W-0 is closed from our end. TVControl 2.2.2 is published and is the version to test
+W-0 is closed from our end. the connector 2.2.2 is published and is the version to test
 against — 2.2.1 could not be launched by `npx` at all (its `bin` pointed at the CLI,
 not the MCP server), which is a separate bug we fixed and shipped today.

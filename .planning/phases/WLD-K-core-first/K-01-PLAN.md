@@ -40,7 +40,7 @@ way).
 **The fix (locked):** write the profile into the config root the engine is already pointed at —
 `resolveActiveConfigDir()` → `WAYLAND_HOME`/`config.toml` — instead of the workspace project file.
 Verified by execution on 0.12.26-rc.2: symlinks present, no trust flag, `[mcp] Connected to
-'tvcontrol': 101 tools`, turn completed. Keep the workspace `.wayland-core.toml` write for anything
+'the connector': 101 tools`, turn completed. Keep the workspace `.wayland-core.toml` write for anything
 genuinely project-scoped (provider compat overrides via `sanitizeProjectConfig`); only the profile
 block moves.
 
