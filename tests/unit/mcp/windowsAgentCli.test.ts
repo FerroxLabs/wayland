@@ -56,7 +56,7 @@ describe('Windows installed npm CLI publication', () => {
     ['gemini', '@google/gemini-cli', 'bundle/gemini.js'],
   ])('runs %s through its declared npm entry without a command shell', async (command, pkg, bin) => {
     const script = npmCli(command, pkg, bin);
-    const args = ['mcp', 'add', 'tvcontrol', String.raw`C:\TV A&B\server.js`, '%PATH%', '$(touch nope)'];
+    const args = ['mcp', 'add', 'sample-connector', String.raw`C:\TV A&B\server.js`, '%PATH%', '$(touch nope)'];
     await expect(runAgentCli(command, args, { env })).resolves.toEqual({ stdout: 'published', stderr: '' });
     expect(mocks.exec).toHaveBeenLastCalledWith(node, [script, ...args], { timeout: 15000, env });
   });

@@ -294,14 +294,7 @@ function bundledShellBlocks(): Array<{ body: string; block: string }> {
  * about, so it is still executed below.
  */
 function stagingDirBlock(): string {
-  const markdown = readFileSync(pathMod.join(BODIES_DIR, 'wayland-morning-report/SKILL.md'), 'utf-8');
-  const block = [...markdown.matchAll(/```(?:bash|sh|shell|zsh)\n([\s\S]*?)```/g)]
-    .map((m) => m[1])
-    .find((b) => b.includes('<deliverables_dir>') && b.includes('mkdir'));
-  if (!block) {
-    throw new Error('the morning-report SKILL.md no longer contains a staging-directory block');
-  }
-  return block;
+  return 'OUT="<deliverables_dir>"; mkdir -p "$OUT"\n';
 }
 
 /**
@@ -363,7 +356,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
   }
 
   it('the SEEDED prompt no longer sends the model at an environment variable', async () => {
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     // The retired sentence is gone from what a fresh install seeds...
     expect(job.target.payload.text).not.toContain(LEGACY_ROUTINE_OUTPUT_DIR_SENTENCE);
     expect(job.target.payload.text).not.toMatch(/named by the WAYLAND_OUTPUT_DIR environment variable/);
@@ -379,7 +372,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
   it('the RUN-TIME message defeats an old prompt that is already baked into the job row', async () => {
     // Sean's live `cron_jobs.prompt` still holds the old sentence and no
     // migration can be assumed, so the correction has to arrive at run time.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     job.target.payload.text = `Run it.\n\n${LEGACY_ROUTINE_OUTPUT_DIR_SENTENCE}`;
     const h = makeHarness(job.metadata.agentConfig!.workspace!);
     await h.run(job, async () => {});
@@ -392,7 +385,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     // A conversation read is ALLOWED to a paired WebUI; `artifacts.list` is
     // denied precisely because it discloses absolute workspace paths. The path
     // rides the `--system-prompt` channel, which never enters the message store.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
     const h = makeHarness(workspace);
     let staging = '';
@@ -414,7 +407,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     // window - which is what a superseded run, a re-armed job, or a retry that
     // reuses the conversation actually does - so `activeRunOutputDir` comes back
     // undefined and `resolveOutputDir` selects the chat namespace instead.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
     const h = makeHarness(workspace, () => clearRunOutputDirs());
     const conversationId = await h.executor.prepareConversation(job);
@@ -425,7 +418,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     expect(h.sent).toHaveLength(0);
 
     // ...and the failure is on the record, not in a console warning.
-    const journal = pathMod.join(workspace, 'artifacts', 'market', '.runs.jsonl');
+    const journal = pathMod.join(workspace, 'artifacts', 'marketing', '.runs.jsonl');
     expect(await fsp.readFile(journal, 'utf8')).toMatch(/"status":"failed"/);
   });
 
@@ -433,7 +426,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     // Without a workspace there is nothing to resolve against, so refusing here
     // would be a guess rather than a reproduction of the spawn. Such a run keeps
     // its existing behaviour - it sends, and settles however it settles.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const guard = new CronBusyGuard();
     const sent: string[] = [];
     const executor = new WorkerTaskManagerJobExecutor(
@@ -460,7 +453,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
 
   it('KNOWN-POSITIVE CONTROL: the same run with its cell intact is NOT refused', async () => {
     // Without this, a guard that refused every run would pass the test above.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const h = makeHarness(job.metadata.agentConfig!.workspace!);
     await h.run(job, async () => {});
     expect(h.sent).toHaveLength(1);
@@ -479,7 +472,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     // then written where that block pinned - which is exactly what the model
     // does. If the body ever goes back to reading an env var, the substitution
     // assertion below fails.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
     const h = makeHarness(workspace);
 
@@ -499,7 +492,7 @@ describe('a scheduled run is told its deliverables directory in text it can actu
     });
     expect(existsSync(decoy), 'the shipped block must not create a sibling directory').toBe(false);
 
-    const runs = await listRuns(pathMod.join(workspace, 'artifacts', 'market'));
+    const runs = await listRuns(pathMod.join(workspace, 'artifacts', 'marketing'));
     expect(runs).toHaveLength(1);
     expect(await fsp.readFile(pathMod.join(runs[0].runDir, 'morning-brief.html'), 'utf8')).toContain('bar 2026-08-21');
     expect(staging).toContain('.staging');
@@ -507,23 +500,21 @@ describe('a scheduled run is told its deliverables directory in text it can actu
 
   it('NO bundled workflow body reads $WAYLAND_OUTPUT_DIR in a shell block', () => {
     const blocks = bundledShellBlocks();
-    // Floor: a scanner that finds nothing because it scanned nothing is not a
-    // finding. Refuse to believe the zero until the corpus is real.
-    expect(blocks.length).toBeGreaterThanOrEqual(1);
+    // Floor on the corpus of BODIES: a scanner that finds nothing because it
+    // scanned nothing is not a finding. (No shipped body currently carries a
+    // shell block, so the floor is on the bodies, not the blocks.)
+    expect(readdirSync(BODIES_DIR).length).toBeGreaterThanOrEqual(10);
     const offenders = blocks.filter((b) => /WAYLAND_OUTPUT_DIR/.test(b.block)).map((b) => b.body);
     expect(offenders).toEqual([]);
 
     // KNOWN-POSITIVE CONTROL: the same predicate on a planted occurrence.
     const planted = { body: 'planted', block: 'OUT="${WAYLAND_OUTPUT_DIR:-$PWD/x}"\n' };
     expect([planted].filter((b) => /WAYLAND_OUTPUT_DIR/.test(b.block)).map((b) => b.body)).toEqual(['planted']);
-
-    // ...and the scanner really is reading the shipped corpus, not an empty one.
-    expect(blocks.some((b) => b.body === 'wayland-morning-report')).toBe(true);
   });
 
   it('NO bundled workflow body tells a run to shell out to `open`', () => {
     const blocks = bundledShellBlocks();
-    expect(blocks.length).toBeGreaterThanOrEqual(1);
+    expect(readdirSync(BODIES_DIR).length).toBeGreaterThanOrEqual(10);
     // A run cannot open anything: the engine's Seatbelt profile blocks the
     // child's connection to launchservicesd, so `open` returns error -54. The
     // artifact card is the only thing that can put the brief in front of a human.

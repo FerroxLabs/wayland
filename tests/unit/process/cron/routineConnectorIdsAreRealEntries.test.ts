@@ -1,17 +1,15 @@
 /**
  * Every connector a bundled routine declares must be a REAL catalog entry name.
  *
- * THE BUG THIS EXISTS FOR: the morning routine was written declaring
- * `com.ferroxlabs-tvcontrol` — the catalog entry's FILENAME. The grant compares
- * the declaration against `libraryEntryId`, which `entryToServerData` sets to
- * `entry.name`, and that is `com.ferroxlabs/tvcontrol` WITH A SLASH.
- * `selectRoutineConnectorIds` does a plain `wanted.has(installed)` set lookup
- * with no normalisation, so the declaration matched nothing and the routine
- * resolved to `[]` — identical to declaring no connector at all.
+ * THE BUG THIS EXISTS FOR: a routine declaring a catalog entry's FILENAME
+ * (`com.example-sample`) instead of its NAME (`com.example/sample`, WITH A SLASH).
+ * The grant compares the declaration against `libraryEntryId`, which
+ * `entryToServerData` sets to `entry.name`, and `selectRoutineConnectorIds` does a
+ * plain `wanted.has(installed)` set lookup with no normalisation, so the
+ * declaration matched nothing and the routine resolved to `[]` - identical to
+ * declaring no connector at all.
  *
- * It fails SILENTLY and it fails CLOSED, which is the worst combination: the
- * scheduled run simply has no chart tools, reports that it could not read the
- * chart, and looks like a TradingView problem forever.
+ * It fails SILENTLY and it fails CLOSED, which is the worst combination.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,8 +39,8 @@ describe('a routine may only declare connectors that exist in the catalog', () =
     expect(names.size).toBeGreaterThan(0);
     // A filename is NOT an entry name - this is the exact confusion that caused
     // the bug, so pin that they really are different strings.
-    expect(names.has('com.ferroxlabs/tvcontrol')).toBe(true);
-    expect(names.has('com.ferroxlabs-tvcontrol')).toBe(false);
+    expect(names.has('ai.fal/fal-mcp')).toBe(true);
+    expect(names.has('ai.fal-fal-mcp')).toBe(false);
   });
 
   it('every declared connector matches a catalog entry NAME, not its filename', () => {

@@ -42,10 +42,10 @@ const priorEnv = process.env[AGENT_CONFIG_ROOT_ENV];
 
 const server: IMcpServer = {
   id: 'mcp-tv',
-  name: 'com-ferroxlabs-tvcontrol',
+  name: 'com-example-sample-connector',
   enabled: true,
   status: 'disconnected',
-  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
   createdAt: 1,
   updatedAt: 2,
 };
@@ -137,7 +137,7 @@ describe('every MCP agent adapter honours the config-root override', () => {
     ['gemini', () => new GeminiMcpAgent()],
     ['qwen', () => new QwenMcpAgent()],
   ])('%s removes with a redirected home too', async (_name, make) => {
-    await make().removeMcpServer('com-ferroxlabs-tvcontrol');
+    await make().removeMcpServer('com-example-sample-connector');
     const envs = envsPassedToChildren();
     expect(envs.length).toBeGreaterThan(0);
     for (const env of envs) expect(env.HOME).toBe(sandbox);
@@ -160,6 +160,6 @@ describe('every MCP agent adapter honours the config-root override', () => {
 
     const written = path.join(sandbox, '.config', 'opencode', 'opencode.json');
     expect(fs.existsSync(written)).toBe(true);
-    expect(JSON.parse(fs.readFileSync(written, 'utf-8')).mcp).toHaveProperty('com-ferroxlabs-tvcontrol');
+    expect(JSON.parse(fs.readFileSync(written, 'utf-8')).mcp).toHaveProperty('com-example-sample-connector');
   });
 });

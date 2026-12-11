@@ -73,41 +73,16 @@ const deps = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-describe('pinned TVControl uses the same bundled runtime in probes and sessions', () => {
-  const args = ['@ferroxlabs/tvcontrol@2.5.1'];
-  const entry = '/resources/bundled-tvcontrol/node_modules/@ferroxlabs/tvcontrol/src/server.js';
-  it('resolves a catalog-owned declaration without npx or a user cache', () => {
+describe('a stored declaration for a connector that is no longer bundled', () => {
+  // Upgrade path: an existing install may still hold an npx declaration for a
+  // catalog entry that was removed. It must resolve through the ordinary path
+  // (no bundled runtime substitution, no throw) so startup never breaks on it.
+  const args = ['-y', '@example/removed-connector@1.0.0'];
+  it('is left untouched even when it carries a library entry id', () => {
     expect(
-      resolveBuiltinMcpRuntimeSpawn(
-        'npx',
-        args,
-        deps({ libraryEntryId: 'com.ferroxlabs/tvcontrol', tvControlEntry: () => entry })
-      )
-    ).toEqual({ command: PACKAGED_BUN, args: [entry], env: {} });
-  });
-  it('keeps a user declaration and a custom version untouched', () => {
-    expect(resolveBuiltinMcpRuntimeSpawn('npx', args, deps())).toBeNull();
-    expect(
-      resolveBuiltinMcpRuntimeSpawn(
-        'npx',
-        ['@ferroxlabs/tvcontrol@2.4.5'],
-        deps({ libraryEntryId: 'com.ferroxlabs/tvcontrol' })
-      )
+      resolveBuiltinMcpRuntimeSpawn('npx', args, deps({ libraryEntryId: 'com.example/removed-connector' }))
     ).toBeNull();
-  });
-  it('reports a missing bundle instead of falling back to network installation', () => {
-    expect(() =>
-      resolveBuiltinMcpRuntimeSpawn(
-        'npx',
-        args,
-        deps({
-          libraryEntryId: 'com.ferroxlabs/tvcontrol',
-          tvControlEntry: () => {
-            throw new Error('missing bundle');
-          },
-        })
-      )
-    ).toThrow('missing bundle');
+    expect(resolveBuiltinMcpRuntimeSpawn('npx', args, deps())).toBeNull();
   });
 });
 

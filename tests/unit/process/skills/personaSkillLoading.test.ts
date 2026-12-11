@@ -12,9 +12,9 @@
  * `.wayland/skills/<name>/SKILL.md` it answered
  * `Refused to read ...: path must be absolute`, and that refusal is
  * indistinguishable from a missing file. Measured live, twice in a row, on
- * that engine: Smart Trader was told "that skill is a FILE IN YOUR
- * WORKSPACE at `.wayland/skills/tvcontrol-setup/SKILL.md`. Read that file",
- * generalised it to the freshly imported `tide-morning-brief`, got the refusal,
+ * that engine: an assistant was told "that skill is a FILE IN YOUR
+ * WORKSPACE at `.wayland/skills/<name>/SKILL.md`. Read that file",
+ * generalised it to a freshly imported skill, got the refusal,
  * and told the user "the skill file is not present in this workspace" - having
  * been handed a correctly installed, correctly enabled skill whose files were
  * sitting in the workspace the whole time.
@@ -63,11 +63,4 @@ describe('bundled personas load skills the way the engine supports', () => {
       expect(offenders).toEqual([]);
     }
   );
-
-  it('Smart Trader names the Skill tool as the way to load its rules', () => {
-    const body = fs.readFileSync(path.join(ASSISTANT_DIR, 'smart-trader/smart-trader.md'), 'utf8');
-    for (const skill of ['rebel-trader-rules', 'tvcontrol-setup', 'morning-prep']) {
-      expect(body).toMatch(new RegExp(`\`Skill\` tool[^\\n]*\\n?[^\\n]*${skill}|${skill}[^\\n]*\`Skill\` tool`));
-    }
-  });
 });

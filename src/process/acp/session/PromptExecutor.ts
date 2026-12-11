@@ -111,7 +111,7 @@ function isTransientPromptFailure(acpErr: AcpError): boolean {
 
 /**
  * Hang protection for ONE tool call. A running tool is progress however quiet it
- * is - a TVControl `batch_run` over 56 symbols streams nothing for minutes - so
+ * is - a connector batch job over dozens of items streams nothing for minutes - so
  * the idle timer stands down while any tool is in flight, and only this much
  * longer ceiling bounds a tool that never returns.
  */

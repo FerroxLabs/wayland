@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import type { ConciergeDiagDeps } from '@process/resources/builtinMcp/conciergeDiagServer';
 
 /**
- * The gap that made three new diagnostics dead on arrival.
+ * The gap that made new diagnostics dead on arrival.
  *
  * `conciergeDiagServer` reads its paths from injected deps, falling back to env
- * vars. Every one of the 34 tests written alongside the voice, agent-install
- * and TVControl sections injected those deps DIRECTLY — so all 34 passed while
+ * vars. Every one of the 34 tests written alongside the voice and agent-install
+ * sections injected those deps DIRECTLY — so all 34 passed while
  * nothing in the app ever set them, and both new sections returned
  * "not available" in production. The tool description had already started
  * promising those sections to the model, which is worse than not offering them.

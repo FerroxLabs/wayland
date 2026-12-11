@@ -589,9 +589,9 @@ export async function checkMcpServers(deps: McpCheckDeps): Promise<DoctorCheckOu
   // Connected and serving nothing. This used to be invisible: the success branch
   // counted the server and threw `result.tools` away, so a connector that
   // answered the handshake and published an empty tool list was indistinguishable
-  // from a healthy one. That is not hypothetical - tvcontrol 2.2.1 shipped a
-  // `bin` pointing at the CLI router, so `npx @ferroxlabs/tvcontrol` answered an
-  // MCP `initialize` with "Usage: tv <command>", and a later zod-4 `z.record`
+  // from a healthy one. That is not hypothetical - a connector release shipped a
+  // `bin` pointing at its CLI router, so `npx <package>` answered an
+  // MCP `initialize` with a usage banner, and a later schema-library
   // fault took its whole tool list out while the connection stayed green. A
   // server with no tools cannot do anything an agent can call, so name it.
   // Accumulated, NOT early-returned. Returning on the first condition loses the

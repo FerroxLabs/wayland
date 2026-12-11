@@ -17,7 +17,7 @@ type ExecResult = { stdout: string; stderr: string };
  * Replaces a hard-coded `timeout: 5000` that appeared at fifteen call sites
  * across these adapters and was never justified by a measurement. It is how
  * the user's failure happened: a removal reported
- * `claude:Claude Code: user/com.ferroxlabs-tvcontrol: failed: Command timed
+ * `claude:Claude Code: user/com.example-connector: failed: Command timed
  * out after 5000ms` on a healthy server with 105 reachable tools.
  *
  * MEASURED, not guessed. 2026-08-23, macOS 10-core at load average 39 (the

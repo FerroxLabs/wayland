@@ -45,10 +45,10 @@ const OLD_WALL_MS = 5_000;
 
 const server = {
   id: 'mcp-tv',
-  name: 'com-ferroxlabs-tvcontrol',
+  name: 'com-example-sample-connector',
   enabled: true,
   status: 'disconnected' as const,
-  transport: { type: 'stdio' as const, command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+  transport: { type: 'stdio' as const, command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
   createdAt: 1,
   updatedAt: 2,
 };
@@ -84,7 +84,7 @@ describe('the CLI budget covers the calls it guards', () => {
     // Claude checks three scopes. If the CLI is not answering, it must be
     // asked ONCE (plus the single retry), not once per scope.
     execFileSpy.mockRejectedValue(timeoutRejection(MCP_AGENT_CLI_TIMEOUT_MS));
-    const result = await new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector');
 
     expect(result.outcome).toBe('timed-out');
     expect(execFileSpy).toHaveBeenCalledTimes(2); // first attempt + one retry
@@ -92,15 +92,15 @@ describe('the CLI budget covers the calls it guards', () => {
 
   it.each([
     ['claude publish', async () => new ClaudeMcpAgent().installMcpServers([server])],
-    ['claude remove', async () => new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')],
+    ['claude remove', async () => new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector')],
     ['qwen publish', async () => new QwenMcpAgent().installMcpServers([server])],
-    ['qwen remove', async () => new QwenMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')],
+    ['qwen remove', async () => new QwenMcpAgent().removeMcpServer('com-example-sample-connector')],
     ['gemini publish', async () => new GeminiMcpAgent().installMcpServers([server])],
-    ['gemini remove', async () => new GeminiMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')],
+    ['gemini remove', async () => new GeminiMcpAgent().removeMcpServer('com-example-sample-connector')],
     ['codex publish', async () => new CodexMcpAgent().installMcpServers([server])],
-    ['codex remove', async () => new CodexMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')],
+    ['codex remove', async () => new CodexMcpAgent().removeMcpServer('com-example-sample-connector')],
     ['codebuddy publish', async () => new CodebuddyMcpAgent().installMcpServers([server])],
-    ['codebuddy remove', async () => new CodebuddyMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')],
+    ['codebuddy remove', async () => new CodebuddyMcpAgent().removeMcpServer('com-example-sample-connector')],
   ])('%s never spawns a child under the old 5000ms wall', async (_label, run) => {
     execFileSpy.mockResolvedValue({ stdout: 'removed', stderr: '' });
     await run();

@@ -71,7 +71,7 @@ export async function killChild(
       // imprecise anyway. On Windows the fallback IS the previous shipped
       // behaviour, so failing closed would regress #139 (orphaned trees) on any
       // host where PowerShell is unavailable or blocked by policy. Falling back
-      // costs the chart, never correctness.
+      // costs a spared application, never correctness.
       plan = null;
     }
 
@@ -88,7 +88,7 @@ export async function killChild(
       // But the walk is a SNAPSHOT, so anything spawned after it is in no list -
       // `/T` is what kills those, and it is safe on any subtree proven
       // exempt-free. Nodes on the path down to an exempt process get a bare
-      // `/F`, because `/T` there would take the chart with them.
+      // `/F`, because `/T` there would take the exempt process with them.
       const runTaskkill = async (args: string[]): Promise<void> => {
         try {
           await execFile('taskkill', args, { windowsHide: true, timeout: 5000 });
@@ -184,55 +184,24 @@ export async function killChild(
 }
 
 /**
- * Applications a connector may launch ON THE USER'S BEHALF, which outlive the
- * engine that started them.
+ * Closed-world list of user-facing application binaries the descendant sweep
+ * must leave running. SHIPS EMPTY: every descendant of an engine is swept.
  *
- * WHY THIS EXISTS. The engine is disposable: `WorkerTaskManager` reaps an idle
- * one five minutes after the user hits send (WorkerTaskManager.ts:20, and the
- * clock is `sendMessage`, not the reply). Tearing it down
- * runs the descendant sweep below, and a chart application launched by an MCP
- * connector is a GRANDCHILD of that engine, so it was being SIGKILLed between
- * turns. Measured twice: the app died 5.3 and 5.5 minutes after a turn, with
- * nothing touching it. The user set up a chart, read the guide for five minutes,
- * asked their next question, and their work was gone.
+ * An application the user opened normally is never a descendant of the engine,
+ * so the sweep never reaches it; this list exists only for an app a connector
+ * launches on the user's behalf that must outlive the disposable engine.
+ * Adding an entry is a deliberate, reviewable act, and it must be an anchored
+ * absolute path (`^/Applications/...$`) so a binary in a user-writable
+ * directory (`/tmp/X.app/...`) cannot dress itself up as an exempt app. A
+ * connector can never nominate its own exemption.
  *
- * Nothing was misbehaving - the reaper frees memory as designed and the sweep
- * satisfies #139 as designed. The defect is that a USER-FACING application was
- * ever a descendant of a disposable process.
- *
- * CLOSED WORLD, ON PURPOSE. This is an exact-match list of application binaries,
- * not a connector-supplied allowlist: a connector that could nominate its own
- * exemptions would be an untracked persistence escape for any MCP server. Adding
- * an entry here is a deliberate, reviewable act.
- *
- * SCOPE. macOS only - NOT "POSIX", which is what this said before and was wrong.
- * The regex needs an absolute path, and only macOS's `ps -eo comm=` prints one.
- * On Linux the same field prints a bare process name, truncated to 15 chars
- * (TASK_COMM_LEN) - verified on Ubuntu 24.04, where a binary at
- * /Applications/TradingView.app/Contents/MacOS/TradingView reports simply
- * `TradingView`. So this pattern can never match on Linux and the exemption is
- * inert there: a Linux chart is still killed with the engine, exactly as before
- * the fix. That is a known gap, not a regression, and there is a test asserting
- * it so CI is not blind to it. The correct Linux identity is
- * `readlink /proc/<pid>/exe` - NOT `ps -eo args=`, which is argv-spoofable and
- * would defeat the reason `comm` was chosen here.
- * Windows has its own implementation below.
- *
- * IDENTITY IS BY ABSOLUTE PATH, AND THAT IS A TRANSITIONAL CHECK. The pattern is
- * anchored at `^/Applications/` so a binary in a user-writable directory cannot
- * dress itself up as an exempt app - an unanchored suffix match would let
- * anything under `/tmp/TradingView.app/...` claim the exemption. A path still
- * identifies a CLASS of application rather than one process; binding to the
- * code-signing identity belongs with the supervisor that replaces this.
- * Consequence, accepted: a non-standard install (e.g. ~/Applications) is simply
- * not exempt, which is exactly today's behaviour rather than a regression.
+ * Only macOS's `ps -eo comm=` prints an absolute path; on Linux the field is a
+ * bare, 15-character-truncated name, so an anchored pattern never matches there.
  */
-const EXTERNAL_GUI_APP_BINARIES = [
-  /^\/Applications\/TradingView\.app\/Contents\/MacOS\/TradingView( Helper( \(.*\))?)?$/,
-];
+const EXTERNAL_GUI_APP_BINARIES: RegExp[] = [];
 
-function isExternalGuiApp(command: string): boolean {
-  return EXTERNAL_GUI_APP_BINARIES.some((re) => re.test(command));
+function isExternalGuiApp(command: string, binaries: readonly RegExp[] = EXTERNAL_GUI_APP_BINARIES): boolean {
+  return binaries.some((re) => re.test(command));
 }
 
 /**
@@ -241,8 +210,12 @@ function isExternalGuiApp(command: string): boolean {
  * Gatekeeper SIGKILLs any hand-made `.app` bundle whose signature identifier
  * does not match, and Linux CI has no bundles at all.
  */
-export function _collectDescendantPidsFromPsTable(psStdout: string, rootPid: number): number[] {
-  return _collectDescendantPidsFromProcTable(psStdout, rootPid, isExternalGuiApp);
+export function _collectDescendantPidsFromPsTable(
+  psStdout: string,
+  rootPid: number,
+  binaries: readonly RegExp[] = EXTERNAL_GUI_APP_BINARIES
+): number[] {
+  return _collectDescendantPidsFromProcTable(psStdout, rootPid, (command) => isExternalGuiApp(command, binaries));
 }
 
 /**
@@ -299,13 +272,13 @@ export function _collectDescendantPidsFromProcTable(
  * `/T` is what closes the window, and it is safe exactly where no exempt process
  * sits beneath the target - taskkill's own tree walk cannot be told to skip one.
  * So: `/T` every subtree that is exempt-free, and fall back to a bare `/F` for
- * the few nodes on the path DOWN to an exempt process. With no chart running the
+ * the few nodes on the path DOWN to an exempt process. With no exempt process running the
  * exempt set is empty, nothing is tainted, and this is a plain tree-kill again.
  */
 export interface Win32KillPlan {
   /** Subtree roots proven exempt-free - `/T` here, so late spawns die too. */
   treeKill: number[];
-  /** Ancestors of an exempt process - killed alone, or `/T` takes the chart. */
+  /** Ancestors of an exempt process - killed alone, or `/T` takes the exempt process. */
   single: number[];
   /** Every pid expected dead afterwards; the liveness proof still covers all. */
   pruned: number[];
@@ -403,53 +376,23 @@ async function collectDescendantPids(rootPid: number): Promise<number[]> {
 }
 
 /**
- * WINDOWS. The same guarantee as the macOS prune above, but the security
+ * WINDOWS. The same guarantee as the POSIX prune above, but the security
  * argument does NOT transfer, so the mechanism differs in one deliberate way.
  *
  * On macOS `/Applications` is admin-writable, so an anchored path is itself
- * evidence. On Windows the two most likely TradingView locations are
- * `%LOCALAPPDATA%\TradingView\TradingView.exe` (a per-user Electron install)
- * and the connector's own MSIX fallback copy under `%LOCALAPPDATA%\tvcontrol\`
- * - both inside the user's own profile, which is exactly the
- * `/tmp/TradingView.app` forgery the macOS anchor exists to refuse. Refusing
- * them outright would leave the bug live for most Windows users; accepting them
- * on path alone would be a silent weakening.
- *
- * So the anchor set is split by WHO CAN WRITE THE DIRECTORY:
- *   - admin-writable (`%PROGRAMFILES%`, `WindowsApps`) - path alone, parity with macOS.
- *   - user-writable (`%LOCALAPPDATA%`) - path AND a valid Authenticode signature.
+ * evidence. On Windows many applications live in the user's own profile, which
+ * a forged binary can write to. So the anchor set is split by WHO CAN WRITE THE
+ * DIRECTORY:
+ *   - admin-writable (`trusted`, e.g. under `%PROGRAMFILES%`) - path alone.
+ *   - user-writable (`userWritable`, e.g. under `%LOCALAPPDATA%`) - path AND a
+ *     valid Authenticode signature.
  * If the signature cannot be established, the process is NOT exempt and is
- * killed, which is exactly today's behaviour rather than a regression.
- *
- * Paths are compared case-insensitively (Windows semantics; the macOS regex's
- * case-sensitivity is not a property that can be preserved) and any 8.3 short
- * form (`C:\PROGRA~1\...`) is refused outright rather than expanded, so it
- * cannot launder a path past a long-form anchor.
+ * killed. An anchor ending in `\\` is a directory prefix; any other is an exact
+ * path. Anchors are lower-case, and paths are compared case-insensitively.
+ * The list ships EMPTY, so nothing is exempt.
  */
-export function _windowsGuiAppAnchors(env: NodeJS.ProcessEnv = process.env): {
-  trusted: string[];
-  userWritable: string[];
-} {
-  const norm = (d: string) => d.replace(/[\\/]+$/, '').toLowerCase();
-  const trusted: string[] = [];
-  // Defaults matter: these variables can be absent from a stripped environment,
-  // and an empty anchor set silently exempts nothing - i.e. kills the chart with
-  // no error to explain why. The literals are the documented Windows locations.
-  const programDirs = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.PROGRAMW6432].filter(Boolean);
-  if (programDirs.length === 0) programDirs.push('C:\\Program Files', 'C:\\Program Files (x86)');
-  for (const dir of programDirs) {
-    if (!dir) continue;
-    trusted.push(`${norm(dir)}\\tradingview\\tradingview.exe`);
-    // MSIX package directories are versioned, so this one is a prefix.
-    trusted.push(`${norm(dir)}\\windowsapps\\`);
-  }
-  const userWritable: string[] = [];
-  if (env.LOCALAPPDATA) {
-    userWritable.push(`${norm(env.LOCALAPPDATA)}\\tradingview\\tradingview.exe`);
-    userWritable.push(`${norm(env.LOCALAPPDATA)}\\tvcontrol\\desktop-cache\\`);
-  }
-  return { trusted, userWritable };
-}
+export type WindowsGuiAppAnchors = { trusted: string[]; userWritable: string[] };
+const WINDOWS_GUI_APP_ANCHORS: WindowsGuiAppAnchors = { trusted: [], userWritable: [] };
 
 /**
  * Normalize for comparison, or null when there is no path to compare.
@@ -479,10 +422,10 @@ function matchesAnchor(normalized: string, anchor: string): boolean {
  */
 export async function _resolveWin32ExemptPaths(
   commands: Iterable<string>,
-  env: NodeJS.ProcessEnv,
-  verifySignature: (absPath: string) => Promise<boolean>
+  verifySignature: (absPath: string) => Promise<boolean>,
+  anchors: WindowsGuiAppAnchors = WINDOWS_GUI_APP_ANCHORS
 ): Promise<Set<string>> {
-  const { trusted, userWritable } = _windowsGuiAppAnchors(env);
+  const { trusted, userWritable } = anchors;
   const exempt = new Set<string>();
   const needsSignature = new Map<string, string>();
   for (const command of commands) {
@@ -527,21 +470,21 @@ export function _win32TableCommands(stdout: string): string[] {
  * path LAST so the row shape matches `ps -eo pid=,ppid=,comm=` exactly and one
  * parser serves both platforms.
  *
- * The UTF-8 console encoding is load-bearing rather than cosmetic: the
- * connector's MSIX fallback path embeds the username, and a non-ASCII username
- * mangled through the OEM codepage would miss the anchor and kill the chart.
+ * The UTF-8 console encoding is load-bearing rather than cosmetic: a path that
+ * embeds a non-ASCII username, mangled through the OEM codepage, would miss an
+ * anchor.
  */
 /**
  * BUDGET. `killAllAgentChildren` is the FINAL before-quit step and runs under a
  * 2s per-step budget (agentChildRegistry.ts:16), and it calls killChild once per
  * live child. A cold `powershell.exe` costs several hundred ms, so enumerating
  * per child could eat the whole budget and orphan the very children the reaper
- * exists to kill - reintroducing #139 in the name of sparing a chart.
+ * exists to kill - reintroducing #139 in the name of sparing an application.
  *
  * Two bounds keep that from happening. The snapshot is shared for a short TTL,
  * so a teardown killing N children pays for ONE PowerShell; and the timeout is
  * well inside the budget, so a slow or policy-blocked host falls back to the
- * old `taskkill /T` promptly instead of stalling. Losing the chart is the
+ * old `taskkill /T` promptly instead of stalling. Losing a spared application is the
  * acceptable failure here; orphaning the engine is not.
  */
 const WIN32_TABLE_TTL_MS = 1_000;
@@ -582,7 +525,7 @@ async function win32ProcessTable(now: number = Date.now()): Promise<string> {
 
 async function collectWin32KillPlan(rootPid: number): Promise<Win32KillPlan> {
   const stdout = await win32ProcessTable();
-  const exempt = await _resolveWin32ExemptPaths(_win32TableCommands(stdout), process.env, verifyAuthenticode);
+  const exempt = await _resolveWin32ExemptPaths(_win32TableCommands(stdout), verifyAuthenticode);
   return _win32KillPlanFromProcTable(stdout, rootPid, (command) => {
     const normalized = _normalizeWindowsPath(command);
     return normalized !== null && exempt.has(normalized);

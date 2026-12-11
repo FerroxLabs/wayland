@@ -110,22 +110,22 @@ describe('ClaudeMcpAgent CLI failure classification', () => {
     // The trap that made the absent-server check dead code: safeExecFile fixes
     // the message and puts the CLI's words on `stderr`. Asserted first so a
     // future refactor back to `error.message` fails here with the reason.
-    const failure = execFailure('No MCP server named "tvcontrol" in user scope');
+    const failure = execFailure('No MCP server named "sample-connector" in user scope');
     expect(failure.message).toBe('Command failed with exit code 1');
     expect(isClaudeMcpAbsentDetail(failure.message)).toBe(false);
     expect(isClaudeMcpAbsentDetail(execErrorDetail(failure))).toBe(true);
   });
 
   it.each([
-    ['user scope', 'No MCP server named "tvcontrol" in user scope'],
-    ['local scope', 'No MCP server named "tvcontrol" in local scope'],
-    ['project scope', 'No MCP server named "tvcontrol" in .mcp.json'],
+    ['user scope', 'No MCP server named "sample-connector" in user scope'],
+    ['local scope', 'No MCP server named "sample-connector" in local scope'],
+    ['project scope', 'No MCP server named "sample-connector" in .mcp.json'],
   ])('treats removal from an empty %s as absence, not failure', (_scope, stderr) => {
     expect(isClaudeMcpAbsentDetail(execErrorDetail(execFailure(stderr)))).toBe(true);
   });
 
   it('treats a taken name as replaceable rather than a publication failure', () => {
-    const detail = execErrorDetail(execFailure('MCP server tvcontrol already exists in user config'));
+    const detail = execErrorDetail(execFailure('MCP server sample-connector already exists in user config'));
     expect(isClaudeMcpNameTakenDetail(detail)).toBe(true);
     // A taken name is not an absence; misrouting it would make publication
     // silently report success without writing anything.

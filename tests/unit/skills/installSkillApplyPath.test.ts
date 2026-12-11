@@ -68,7 +68,7 @@ beforeEach(() => {
 describe('runInstallSkillChain', () => {
   it('installs and switches on when every gate passes', async () => {
     await expect(runInstallSkillChain(PROPOSAL, deps)).resolves.toBe(
-      'Installed "tide-morning-brief" and switched it on for Smart Trader.'
+      'Installed "tide-morning-brief" and switched it on.'
     );
     expect(order).toEqual([
       `download(${PROPOSAL.url},aaaa)`,

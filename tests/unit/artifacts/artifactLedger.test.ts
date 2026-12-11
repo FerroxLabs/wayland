@@ -62,7 +62,7 @@ afterAll(() => {
   }
 });
 
-const RUN = { taskId: 'weekday-morning-report', runId: 'r-abc', declaredBy: 'wayland-morning-report' };
+const RUN = { taskId: 'weekly-competitor-watch', runId: 'r-abc', declaredBy: 'wayland-competitor-watch' };
 
 describe('a declaration that checks out becomes a record', () => {
   it('records metadata about the file and never copies it', async () => {

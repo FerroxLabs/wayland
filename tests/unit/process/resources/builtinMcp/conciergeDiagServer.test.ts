@@ -370,7 +370,6 @@ describe('createConciergeDiagServer — MCP health (config JSON)', () => {
         'providers',
         'recentErrors',
         'scheduledTasks',
-        'tvControl',
         'voice',
         'workspace',
       ].sort()

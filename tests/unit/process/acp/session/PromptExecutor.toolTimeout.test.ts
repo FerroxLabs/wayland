@@ -5,10 +5,10 @@
  */
 
 /**
- * The masterclass TIDE brief on 0.13.0: TVControl `batch_run` over 56 symbols
+ * A long-running MCP tool call on 0.13.0 (a connector batch job over dozens of items)
  * ran >300 s with no streamed session/update. The prompt timer was an IDLE timer
  * reset only by streamed updates, so it cancelled the turn at exactly +300 s -
- * nothing in the Desktop log, no notice the reopened chat could show, the brief
+ * nothing in the Desktop log, no notice the reopened chat could show, the output
  * never written. Fuigo sends `tool_call` pending before an MCP call and ONE
  * terminal update after it, with nothing in between.
  *

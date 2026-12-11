@@ -10,7 +10,7 @@
  *
  * Also pins the agent label. The removal path used `${agent.backend}:${agent.name}`
  * where publication used `${agent.name}`, which is why the user's banner opened
- * "claude:Claude Code: user/com.ferroxlabs-tvcontrol: ...".
+ * "claude:Claude Code: user/com.example-sample-connector: ...".
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { IMcpServer } from '@/common/config/storage';
@@ -72,7 +72,7 @@ afterEach(() => {
 describe('MCP removal cannot be hung by one agent', () => {
   it('settles, names every agent, and reports the hung one as retryable', async () => {
     const settled = vi.fn();
-    const removal = new McpService().removeMcpFromAgents('com-ferroxlabs-tvcontrol', agents).then((result) => {
+    const removal = new McpService().removeMcpFromAgents('com-example-sample-connector', agents).then((result) => {
       settled(result);
       return result;
     });

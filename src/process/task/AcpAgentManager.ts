@@ -2018,15 +2018,6 @@ ${collectedResponses.join('\n')}`;
     this._lastActivityAt = Date.now();
     this.bootstrapping = true;
     const bootstrapPromise = (async () => {
-      // Resume existing Fuigo conversations with the same stock-only repair as
-      // newly staged skills, before launch establishes workspace authority.
-      if (data.backend === 'fuigo' && data.workspace && !this.agent) {
-        const stagedTideSkill = path.join(data.workspace, '.wayland', 'skills', 'tide-morning-brief');
-        if (existsSync(stagedTideSkill)) {
-          const { repairStagedTideSkill } = await import('@process/utils/initAgent');
-          await repairStagedTideSkill(data.workspace, stagedTideSkill);
-        }
-      }
       const { cliPath, launch, customArgs, customEnv, yoloMode } = await this.resolveAgentCliConfig(data);
       const agentConfig = {
         id: data.conversation_id,

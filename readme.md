@@ -7,9 +7,9 @@
   resources and both loaded by SkillLibrary, with zero name overlap between them:
     src/process/resources/skills-library/index.json  -> 2,106 entries
         = 1,974 skills + 107 workflows + 25 agent-profiles
-    src/process/resources/bundled-workflows/index.json -> 71 workflows
+    src/process/resources/bundled-workflows/index.json -> 70 workflows
     src/process/resources/builtin-catalog/assistants.json -> 88 assistants
-  So: 178 workflows total (107 + 71), 1,974 skills, 88 assistants, 25 channels,
+  So: 177 workflows total (107 + 70), 1,974 skills, 88 assistants, 25 channels,
   5 memory partitions, 18 ACP backends. (Fuigo engine binary is 176,977,424 bytes (~177 MB) on darwin-arm64 at Fuigo 1.0.13 - re-measure from resources/bundled-fuigo/<runtime>/, never quote a remembered figure.)
 
   Do not edit these numbers by hand. Re-measure, or the README and getwayland.com
@@ -168,7 +168,7 @@ Instead of coaching a blank chatbot, launch a specialist that already knows the 
 
 ### Workflows from idea to outcome
 
-178 ready-to-run workflows that take you from a blank page to a finished deliverable: a launch plan, a competitor teardown, a month of content, a release write-up. Run one as-is, build your own, or put it on a schedule. Each one walks the steps so you get the outcome, not just a starting point.
+177 ready-to-run workflows that take you from a blank page to a finished deliverable: a launch plan, a competitor teardown, a month of content, a release write-up. Run one as-is, build your own, or put it on a schedule. Each one walks the steps so you get the outcome, not just a starting point.
 
 <p><img src=".github/assets/workflows.jpg" alt="Wayland workflow running step by step toward a finished outcome" width="100%"/></p>
 

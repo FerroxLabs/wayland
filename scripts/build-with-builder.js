@@ -16,7 +16,6 @@ const path = require('path');
 const crypto = require('crypto');
 const prepareBundledBun = require('./prepareBundledBun');
 const prepareOfficeCli = require('./prepareOfficeCli');
-const prepareTvControl = require('./prepareTvControl');
 const {
   signDarwinStagedBinary,
   resolveDarwinSigningIdentity,
@@ -867,7 +866,6 @@ try {
   const bunPlatform = packagePlatforms[0];
   const bunArch = packageArchitectures[0];
   const bunRuntimeAvailable = prepareBundledBun.isSupportedBunTarget(bunPlatform, bunArch);
-  prepareTvControl();
   if (bunRuntimeAvailable) {
     prepareBundledBun({ platform: bunPlatform, arch: bunArch });
   } else {

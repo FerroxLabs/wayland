@@ -10,7 +10,7 @@
  * A catalog icon is rendered through `<img src="...svg">`. An SVG loaded that
  * way is its own document and cannot inherit `color`, so a glyph painted with
  * `currentColor` renders BLACK on every theme. Measured live before the fix,
- * TVControl's glyph was #000000 on the #222222 plate: 1.32:1, against a 3:1
+ * a connector's glyph was #000000 on the #222222 plate: 1.32:1, against a 3:1
  * floor for non-text graphics. Twenty-seven of the 108 catalog connectors were
  * in that class in at least one theme.
  *
@@ -92,15 +92,14 @@ describe('glyph paint classification', () => {
 });
 
 describe('the reported defect', () => {
-  test('TVControl is painted with its declared brand pair, above the floor', () => {
-    const treatment = logoTreatment('com.ferroxlabs/tvcontrol');
+  test('a colourless glyph is painted with its declared brand pair, above the floor', () => {
+    const treatment = logoTreatment('ai.minimax/minimax-mcp');
     expect(treatment.tint).toBe(true);
-    expect(treatment.foreground).toBe('#2962ff');
-    expect(treatment.background).toBe('#131722');
+    expect(treatment.foreground).toBe('#F23030');
+    expect(treatment.background).toBe('#ffffff');
     const ratio = contrastRatio(treatment.foreground!, treatment.background!)!;
     expect(ratio).toBeGreaterThanOrEqual(MIN_GLYPH_CONTRAST);
-    // Live measurement of the rendered plate after the fix was 3.58:1.
-    expect(ratio).toBeCloseTo(3.65, 1);
+    expect(ratio).toBeGreaterThanOrEqual(MIN_BRAND_PAIR_CONTRAST);
   });
 
   test('a rasterised logo is handed a plate instead of being repainted', () => {
@@ -192,7 +191,7 @@ describe('the whole catalog clears the non-text contrast floor on BOTH themes', 
     expect([...exempt].toSorted()).toEqual(LOGOTYPE_EXEMPTIONS.toSorted());
     // Guards against the fix quietly becoming a no-op. These are the connectors
     // that were invisible in at least one theme and are now handled.
-    expect(tinted).toBe(7);
+    expect(tinted).toBe(6);
     expect(replated).toBeGreaterThanOrEqual(20);
   });
 
@@ -235,14 +234,14 @@ describe('the whole catalog clears the non-text contrast floor on BOTH themes', 
 describe('ConnectorLogo render', () => {
   test('a colourless glyph is painted through a mask, not shipped as an <img>', () => {
     const { container } = render(
-      <ConnectorLogo entryId='com.ferroxlabs/tvcontrol' iconUrl='/icons/tvcontrol.svg' title='TVControl' />
+      <ConnectorLogo entryId='ai.minimax/minimax-mcp' iconUrl='/icons/minimax.svg' title='Minimax' />
     );
     expect(container.querySelector('img')).toBeNull();
     const plate = container.firstElementChild as HTMLElement;
     expect(plate.style.background).toBeTruthy();
     const glyph = plate.firstElementChild as HTMLElement;
-    expect(glyph.style.getPropertyValue('--connector-glyph-mask')).toBe('url("/icons/tvcontrol.svg")');
-    expect(glyph.style.getPropertyValue('--connector-glyph-ink')).toBe('#2962ff');
+    expect(glyph.style.getPropertyValue('--connector-glyph-mask')).toBe('url("/icons/minimax.svg")');
+    expect(glyph.style.getPropertyValue('--connector-glyph-ink')).toBe('#F23030');
   });
 
   test('a multi-colour mark still renders as an <img> so its colours survive', () => {
@@ -261,11 +260,11 @@ describe('ConnectorLogo render', () => {
   test('a non-catalog URL scheme never reaches the DOM', () => {
     const { container } = render(
       // eslint-disable-next-line no-script-url
-      <ConnectorLogo entryId='com.ferroxlabs/tvcontrol' iconUrl='javascript:alert(1)' title='TVControl' />
+      <ConnectorLogo entryId='ai.minimax/minimax-mcp' iconUrl='javascript:alert(1)' title='Minimax' />
     );
     expect(container.querySelector('img')).toBeNull();
     expect(container.innerHTML).not.toContain('javascript:');
-    expect(container.textContent).toBe('T');
+    expect(container.textContent).toBe('M');
   });
 
   test('no icon at all falls back to the connector initial', () => {

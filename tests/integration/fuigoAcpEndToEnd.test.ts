@@ -490,7 +490,7 @@ describe.skipIf(!ENABLED)('Fuigo ACP end-to-end (staged binary, real FluxRouter)
   // A Wayland connector is published into the user's ~/.claude.json under the
   // same name Desktop forwards on session/new. With FUIGO_CLAUDE_MCPS_ENABLED=0
   // Fuigo attributes that name to Claude and drops the forwarded server without
-  // a log line (TVControl vanished from every Fuigo chat on a machine with
+  // a log line (the connector vanished from every Fuigo chat on a machine with
   // Claude Code). The managed marker + switch ON must admit exactly what
   // Desktop forwarded and dial nothing else from ~/.claude.json.
   it('admits a forwarded stdio server whose name Wayland also published to ~/.claude.json, and no other', async () => {
@@ -499,15 +499,15 @@ describe.skipIf(!ENABLED)('Fuigo ACP end-to-end (staged binary, real FluxRouter)
       key: key!,
       mcpServers: [
         { name: 'wayland-search-skills', ...stub },
-        { name: 'com.ferroxlabs-tvcontrol', ...stub },
+        { name: 'com.example-sample-connector', ...stub },
       ],
       claudeJsonServers: {
-        'com-ferroxlabs-tvcontrol': stub, // what Wayland's Library publication writes
+        'com-example-sample-connector': stub, // what Wayland's Library publication writes
         'users-own-private-server': stub, // must never be dialled from a Desktop session
       },
     });
     expect(admitted).not.toBeNull();
-    expect(admitted!.toSorted()).toEqual(['com-ferroxlabs-tvcontrol', 'wayland-search-skills']);
+    expect(admitted!.toSorted()).toEqual(['com-example-sample-connector', 'wayland-search-skills']);
   }, 60_000);
 
   // Fuigo defect: the shipped 1.0.13 loads project instructions for an

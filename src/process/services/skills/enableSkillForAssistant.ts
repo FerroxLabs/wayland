@@ -39,20 +39,6 @@ import { ProcessConfig } from '@process/utils/initStorage';
 import type { AcpBackendConfig } from '@/common/types/acpTypes';
 
 /**
- * The assistant a purchased skill pack is switched on for.
- *
- * Stored builtin records are keyed `builtin-<presetId>` - see the stale-record
- * pruning block in `initStorage.ts`, which documents that the `builtin-` prefix
- * is what identifies a preset-sourced row. The preset id is `smart-trader`.
- *
- * It lives HERE rather than in the bridge so a test can assert it against the
- * shipped preset list without pulling electron in. A wrong value fails CLOSED
- * and SILENTLY - the pack installs and is simply never switched on - which is
- * exactly the kind of defect that only surfaces in front of a customer.
- */
-export const SMART_TRADER_ASSISTANT_ID = 'builtin-smart-trader';
-
-/**
  * The stored record type. Deliberately the REAL config type rather than a
  * narrow local shape: this function writes the whole array back, so anything it
  * cannot see is anything it could silently drop.
@@ -110,7 +96,7 @@ export async function enableSkillForAssistant(
  * WHY THIS EXISTS. Importing a pack registered it in the library and attached it
  * to NOTHING, so the very next chat could not see it. Measured live on a fresh
  * profile: the engine reported `Discovered 0 optional skills` and the model went
- * hunting for a Skill tool that had no TC-TIDE in it. A buyer has no reason to
+ * hunting for a Skill tool that had no such pack in it. A buyer has no reason to
  * know an "enable it for this assistant" step exists, and nothing told them.
  *
  * The resolution follows `useGuidAgentSelection.restoreSavedSelection`, because
@@ -171,7 +157,7 @@ export async function enableSkillForCurrentAssistant(skillDirName: string): Prom
 /**
  * The assistant's own name, for telling the user where their skill went.
  *
- * `builtin-smart-trader` is an id, not something to show a buyer. Reads through
+ * `builtin-<preset>` is an id, not something to show a buyer. Reads through
  * the same `update` seam so a test drives it with the same store, and returns
  * null rather than throwing: losing the label must never cost the import.
  */

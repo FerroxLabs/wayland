@@ -65,7 +65,7 @@ const restorePlatform = () => Object.defineProperty(process, 'platform', { value
 
 describe('#827 resolveMcpStdioSpawn', () => {
   it('resolves a saved bare Windows bun.exe without changing its arguments', () => {
-    const args = ['x', '--bun', '@ferroxlabs/tvcontrol@2.4.7'];
+    const args = ['x', '--bun', '@example/sample-connector@2.4.7'];
     expect(resolveMcpStdioSpawn('bun.exe', args, () => 'C:\\Program Files\\Wayland\\bun.exe', 'win32')).toEqual({
       command: 'C:\\Program Files\\Wayland\\bun.exe',
       args,

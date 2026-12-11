@@ -95,10 +95,12 @@ const roots = vi.hoisted(() => {
   // NOT travel into ~/Documents on a schedule.
   fs.mkdirSync(p.join(builtin, 'star-office-helper'), { recursive: true });
   fs.writeFileSync(p.join(builtin, 'star-office-helper', 'SKILL.md'), '# undeclared\n');
-  // The skill the morning routine ACTUALLY declares (`depends: morning-prep`),
-  // seeded exactly as it ships: one SKILL.md, no `scripts/`, no `data/`.
-  fs.mkdirSync(p.join(builtin, 'morning-prep'), { recursive: true });
-  fs.writeFileSync(p.join(builtin, 'morning-prep', 'SKILL.md'), '# morning-prep\n');
+  // The skills the routine's workflow ACTUALLY declares
+  // (`depends: market-competitors market-report`), one SKILL.md each.
+  for (const name of ['market-competitors', 'market-report']) {
+    fs.mkdirSync(p.join(builtin, name), { recursive: true });
+    fs.writeFileSync(p.join(builtin, name, 'SKILL.md'), `# ${name}\n`);
+  }
   // The DELETED Yahoo scanner, seeded here ON PURPOSE even though it no longer
   // ships. Leaving it on disk is what makes "the scanner does not travel" a real
   // assertion instead of a vacuous one: the copy step can SEE it and must still
@@ -210,7 +212,7 @@ import type { IMcpServer } from '@/common/mcp';
 
 const ACP_CAPS = { stdio: true, http: true, sse: true } as const;
 
-const MORNING_ROUTINE_ID = 'weekday-morning-report';
+const MORNING_ROUTINE_ID = 'weekly-competitor-watch';
 
 function makeRepo(jobs: CronJob[]): ICronRepository {
   return {
@@ -293,20 +295,11 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     await fsp.rm(dataDir, { recursive: true, force: true });
   });
 
-  it("places the workflow's declared skill inside the task workspace", async () => {
-    // COVERAGE CHANGE, stated plainly: this used to assert that an executable
-    // scanner (`market-open-report/scripts/morning-report.mjs`) and its data
-    // file (`data/TC-MASTER-WATCHLIST.csv`) landed here. That skill is DELETED -
-    // the routine now reads the user's own chart over MCP instead of running a
-    // bundled Yahoo scanner - so "a scheduled run carries an executable plus its
-    // data" is a capability that no longer exists and can no longer be covered.
-    //
-    // What survives is the capability that actually matters and is still live:
-    // the workflow's DECLARED skill (`depends: morning-prep`) is placed into the
-    // task workspace, the workflow BODY travels with it, and NOTHING WIDER is
+  it("places the workflow's declared skills inside the task workspace", async () => {
+    // The workflow's DECLARED skills (`depends`) are placed into the task
+    // workspace, the workflow BODY travels with them, and NOTHING WIDER is
     // copied. That last assertion is a privacy guard, not a tidiness one - see
-    // the comment below - and it is the reason this test is repointed rather
-    // than deleted.
+    // the comment below.
     const job = await seededMorningJob(workspace);
     const executor = new WorkerTaskManagerJobExecutor(
       { getTask: vi.fn(), getOrBuildTask: vi.fn(), kill: vi.fn(), buildConversation: vi.fn() } as any,
@@ -316,27 +309,26 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     await executor.prepareConversation(job);
 
     const skillsDir = path.join(workspace, '.wayland', 'skills');
-    // `depends: morning-prep` in bundled-workflows/index.json. morning-prep
-    // ships exactly one file, so its SKILL.md IS the whole declared skill.
-    const declaredSkill = path.join(skillsDir, 'morning-prep', 'SKILL.md');
+    // `depends: market-competitors market-report` in bundled-workflows/index.json.
+    const declaredSkill = path.join(skillsDir, 'market-competitors', 'SKILL.md');
 
     expect(await exists(skillsDir)).toBe(true);
     expect(await exists(declaredSkill)).toBe(true);
-    // The deleted scanner must NOT reappear: if a stale copy is ever vendored
-    // back in, the run would silently prefer a Yahoo scan over the real chart.
+    // A skill on disk that the workflow does not declare must NOT travel.
     expect(await exists(path.join(skillsDir, 'market-open-report'))).toBe(false);
     // The workflow BODY travels too: it is the only place the run instructions'
     // steps exist, and it lives in `bundled-workflows/`, outside every workspace.
-    expect(await exists(path.join(skillsDir, 'wayland-morning-report', 'SKILL.md'))).toBe(true);
+    expect(await exists(path.join(skillsDir, 'wayland-competitor-watch', 'SKILL.md'))).toBe(true);
 
     // ...and NOTHING WIDER. `~/Documents` is a synced folder on a stock macOS,
     // so a scheduled job that copied the whole builtin-skills tree (or the
     // user's globally pinned skills) would be uploading them to a third party.
     expect((await fsp.readdir(skillsDir)).toSorted()).toEqual([
-      'morning-prep',
+      'market-competitors',
+      'market-report',
       'office-cli',
       'skill-creator',
-      'wayland-morning-report',
+      'wayland-competitor-watch',
     ]);
   });
 
@@ -383,8 +375,8 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     const conv = conversationStore.get(conversationId);
 
     const userServer = {
-      id: 'tvcontrol',
-      name: 'tvcontrol',
+      id: 'sample-connector',
+      name: 'sample-connector',
       enabled: true,
       status: 'connected',
       transport: { type: 'stdio', command: 'bun', args: [] },
@@ -397,7 +389,9 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     // KNOWN-POSITIVE CONTROL: the same selector, same server, with no selection
     // - which is what the cron bag sends today - DOES hand it to the engine. If
     // this ever goes red the assertion above is measuring nothing.
-    expect(buildAcpSessionMcpServers([userServer], ACP_CAPS, undefined).map((s) => s.name)).toEqual(['tvcontrol']);
+    expect(buildAcpSessionMcpServers([userServer], ACP_CAPS, undefined).map((s) => s.name)).toEqual([
+      'sample-connector',
+    ]);
   });
 
   it('NO shipped routine names a connector, so an unattended run is granted nothing', async () => {
@@ -406,31 +400,12 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     // here deliberately, because a reader who assumes the current shape was
     // always the shape will "fix" it back into a hole.
     //
-    // ROUND 1 (historical): this asserted `connectors === ['com.ferroxlabs/tvcontrol']`.
-    // It was retargeted to `[]` in favour of a host-side `prefetch` that pulled
-    // daily bars in the MAIN process, outside the seatbelt, for a bundled Yahoo
-    // scanner to read.
+    // The grant is SERVER-level, not per-tool: the ACP `session/new` descriptor
+    // carries no per-tool field, so naming a connector hands an unattended
+    // `{yoloMode:true}` run its WHOLE tool inventory, with model behaviour as the
+    // only thing in between. Nothing shipped opts into that.
     //
-    // ROUND 2 (this change): THAT SCANNER AND THAT PREFETCH ARE BOTH DELETED.
-    // The routine now reads the user's OWN chart over MCP instead of scraping
-    // Yahoo, so there is no prefetch left to point at - which is why the old
-    // known-positive control (`prefetch === 'market-daily-bars'`) had to be
-    // replaced rather than kept.
-    //
-    // WHY THE ANSWER IS STILL `[]`, even though the routine now genuinely wants
-    // chart access: the grant is SERVER-level, not per-tool. The ACP
-    // `session/new` descriptor carries no per-tool field - so naming tvcontrol hands an unattended `{yoloMode:true}` 07:00 run its
-    // WHOLE tool inventory, including `watchlist_remove_bulk`, `alert_delete`,
-    // `draw_clear`, `pine_save` and `tv_launch`, against a real trading account,
-    // with model behaviour as the only thing in between.
-    //
-    // Shipping the grant now and mitigating it later is backwards, so this lands
-    // with the grant ABSENT. The connector is added back only in the SAME change
-    // that gives TVControl a read-only mode, and at that point this assertion is
-    // rewritten a third time to demand the read-only entry SPECIFICALLY. Until
-    // then, the honest state is that a scheduled run cannot read a chart.
-    //
-    // The grant MECHANISM is untouched and still fully covered by
+    // The grant MECHANISM is still fully covered by
     // `routineConnectorAllowlist.test.ts` over a fixture declaration; what is
     // asserted here is only that nothing SHIPPED opts into it.
     const routines = (await loadBundledRoutines()) ?? [];
@@ -442,14 +417,14 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     // load would read as "no routine names a connector" - the exact false green
     // this control exists to refuse. These two fields are the routine's
     // identity, so they cannot rot the way `prefetch` did.
-    expect(morning?.workflow).toBe('wayland-morning-report');
-    expect(morning?.schedule).toBe('0 7 * * 1-5');
+    expect(morning?.workflow).toBe('wayland-competitor-watch');
+    expect(morning?.schedule).toBe('0 11 * * 3');
 
     expect(morning?.connectors ?? []).toEqual([]);
     expect(routines.filter((r) => Array.isArray(r.connectors) && r.connectors.length > 0).map((r) => r.id)).toEqual([]);
   });
 
-  it('hands the shipped morning run NOTHING, through the REAL executor, with tvcontrol installed', async () => {
+  it('hands the shipped morning run NOTHING, through the REAL executor, with sample-connector installed', async () => {
     // RETARGETED alongside the corpus assertion above, to the safety property
     // rather than the grant. Same end-to-end chain - the shipped routines.json,
     // the real seeder, the real `buildConversationForJob`, the real ACP
@@ -460,11 +435,11 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     mcpConfigRef.value = [
       {
         id: 'srv-tv',
-        name: 'tvcontrol',
+        name: 'sample-connector',
         enabled: true,
         status: 'connected',
-        libraryEntryId: 'com.ferroxlabs/tvcontrol',
-        transport: { type: 'stdio', command: 'bun', args: ['x', '@ferroxlabs/tvcontrol@2.3.1'] },
+        libraryEntryId: 'com.example/sample-connector',
+        transport: { type: 'stdio', command: 'bun', args: ['x', '@example/sample-connector@2.3.1'] },
         createdAt: 0,
         updatedAt: 0,
         originalJson: '{}',
@@ -504,19 +479,19 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     // the engine both of them.
     expect(
       buildAcpSessionMcpServers(mcpConfigRef.value as IMcpServer[], ACP_CAPS, undefined).map((s) => s.name)
-    ).toEqual(['tvcontrol', 'slack']);
+    ).toEqual(['sample-connector', 'slack']);
   });
 
-  it('grants nothing to a routine that names no connector, even with tvcontrol installed', async () => {
+  it('grants nothing to a routine that names no connector, even with sample-connector installed', async () => {
     // The default is unchanged for the other twelve routines. Same installed
     // connectors, a routine that declares none, and the run still gets `[]`.
     mcpConfigRef.value = [
       {
         id: 'srv-tv',
-        name: 'tvcontrol',
+        name: 'sample-connector',
         enabled: true,
         status: 'connected',
-        libraryEntryId: 'com.ferroxlabs/tvcontrol',
+        libraryEntryId: 'com.example/sample-connector',
         transport: { type: 'stdio', command: 'bun', args: [] },
         createdAt: 0,
         updatedAt: 0,
@@ -550,10 +525,10 @@ describe('a scheduled routine gets the skills its workflow declares', () => {
     mcpConfigRef.value = [
       {
         id: 'srv-tv',
-        name: 'tvcontrol',
+        name: 'sample-connector',
         enabled: false,
         status: 'connected',
-        libraryEntryId: 'com.ferroxlabs/tvcontrol',
+        libraryEntryId: 'com.example/sample-connector',
         transport: { type: 'stdio', command: 'bun', args: [] },
         createdAt: 0,
         updatedAt: 0,

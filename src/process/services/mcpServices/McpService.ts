@@ -530,7 +530,7 @@ export class McpService {
       // The agent is named by its DISPLAY NAME only, matching the publication
       // path. This path used to label it `${agent.backend}:${agent.name}`,
       // which is how the user's banner opened with the stutter
-      // "claude:Claude Code: user/com.ferroxlabs-tvcontrol: failed: ...".
+      // "claude:Claude Code: user/com.example-connector: failed: ...".
       const promises = allAgents.map(async (agent) => {
         try {
           // Use getAgentForConfig to correctly distinguish fork Gemini from native Gemini

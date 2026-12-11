@@ -45,10 +45,10 @@ const USER_CONFIG = {
 
 const server: IMcpServer = {
   id: 'mcp-tv',
-  name: 'com-ferroxlabs-tvcontrol',
+  name: 'com-example-sample-connector',
   enabled: true,
   status: 'disconnected',
-  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
   createdAt: 1,
   updatedAt: 2,
 };
@@ -81,17 +81,17 @@ describe('OpenCode config is never corrupted by a publication', () => {
     expect(after.keybinds).toEqual({ leader: 'ctrl+x' });
     // The customer's own MCP entry survives alongside ours.
     expect(after.mcp['the-customers-own-server']).toEqual(USER_CONFIG.mcp['the-customers-own-server']);
-    expect(after.mcp['com-ferroxlabs-tvcontrol']).toBeDefined();
+    expect(after.mcp['com-example-sample-connector']).toBeDefined();
   });
 
   it('(2) removal deletes only our entry, never a sibling', async () => {
     await new OpencodeMcpAgent().installMcpServers([server]);
-    const result = await new OpencodeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new OpencodeMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('applied');
 
     const after = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-    expect(after.mcp['com-ferroxlabs-tvcontrol']).toBeUndefined();
+    expect(after.mcp['com-example-sample-connector']).toBeUndefined();
     expect(after.mcp['the-customers-own-server']).toEqual(USER_CONFIG.mcp['the-customers-own-server']);
     expect(after.provider).toEqual(USER_CONFIG.provider);
   });

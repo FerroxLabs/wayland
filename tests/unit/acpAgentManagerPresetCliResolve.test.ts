@@ -140,6 +140,11 @@ describe('resolveCustomAgentCliConfig — thin-specialist fallthrough (#66)', ()
     expect(res.cliPath).toBeTruthy();
   });
 
+  it('still opens a conversation whose built-in assistant no longer ships', async () => {
+    const res = await resolver('claude')({ customAgentId: 'builtin-retired', backend: 'claude' });
+    expect(res.cliPath).toBe(ACP_BACKENDS_ALL.claude.cliCommand);
+  });
+
   it('still forwards env for a Hermes profile (defaultCliPath present)', async () => {
     const res = await resolver('hermes')({ customAgentId: 'hermes-profile-alpha', backend: 'hermes' });
     expect(res.cliPath).toBe('hermes');

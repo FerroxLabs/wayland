@@ -98,6 +98,17 @@ describe('usePresetAssistantInfo', () => {
     expect(result.current.info).toBeNull();
   });
 
+  it('renders a conversation whose built-in assistant no longer ships', () => {
+    const conversation = makeConversation({
+      type: 'acp' as TChatConversation['type'],
+      extra: { presetAssistantId: 'builtin-retired', customAgentId: 'builtin-retired' } as TChatConversation['extra'],
+    });
+
+    const { result } = renderHook(() => usePresetAssistantInfo(conversation));
+    expect(result.current.info).toBeNull();
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it('returns remote agent info for remote conversation type', () => {
     swrStore.set('remote-agent.get.agent-1', { name: 'MyRemoteBot', avatar: '🚀' });
 

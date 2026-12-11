@@ -35,7 +35,6 @@ vi.mock('@process/services/skills/enableSkillForAssistant', () => ({
   enableSkillForCurrentAssistant: enableForCurrent,
   assistantDisplayName: async () => 'Smart Trader',
   enableSkillForAssistant: async () => true,
-  SMART_TRADER_ASSISTANT_ID: 'builtin-smart-trader',
 }));
 
 import type { SkillImportIo } from '@process/services/skills/SkillImport';

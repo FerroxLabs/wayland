@@ -86,15 +86,10 @@ const GENERATED = new Set<string>(ROUTINE_GENERATED_SENTENCES);
  * existing install; it widens nothing else, because every currently declared key
  * must still be present and no unknown key is accepted.
  *
- * `weekday-morning-report` retired both of its data paths. They named
- * `~/wayland/market/*.csv`, which has never existed on any machine, and Step 2
- * exported the watchlist one as `MARKET_OPEN_REPORT_LIST` - OVERRIDING the
- * watchlist the scanner ships with, so a run that would have worked died on an
- * ENOENT stack trace instead.
+ * Empty today: no shipped routine has retired an input. Add `<routineId>: [keys]`
+ * here in the same change that removes the input from `routines.json`.
  */
-export const RETIRED_ROUTINE_INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
-  'weekday-morning-report': ['watchlist_path', 'positions_path'],
-};
+export const RETIRED_ROUTINE_INPUT_KEYS: Record<string, readonly string[]> = {};
 
 /**
  * True when `prompt` is byte-for-byte something this seeder could have written

@@ -39,12 +39,12 @@ function snapshotPayload() {
       servers: [
         {
           id: 'srv-1',
-          name: 'com.ferroxlabs-tvcontrol',
+          name: 'com.example-sample-connector',
           enabled: true,
           transport: {
             type: 'stdio',
             command: 'bunx',
-            args: ['--bun', '@ferroxlabs/tvcontrol'],
+            args: ['--bun', '@example/sample-connector'],
             env: { TV_API_KEY: realSecret, TV_MCP_ADVANCED: '0' },
           },
         },
@@ -75,7 +75,7 @@ describe('a paired browser never receives connector credentials', () => {
     };
     expect(out.data.revision).toBe('rev-7');
     expect(out.data.servers).toHaveLength(2);
-    expect(out.data.servers[0].name).toBe('com.ferroxlabs-tvcontrol');
+    expect(out.data.servers[0].name).toBe('com.example-sample-connector');
     expect(out.data.servers[0].transport.command).toBe('bunx');
     // The variable NAMES survive - a UI can say "2 environment variables set".
     expect(Object.keys(out.data.servers[0].transport.env as object)).toEqual(['TV_API_KEY', 'TV_MCP_ADVANCED']);

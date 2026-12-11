@@ -13,6 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { getPlatformServices } from '@/common/platform';
 import { application } from '@/common/adapter/ipcBridge';
 import type { TMessage } from '@/common/chat/chatLib';
+import { removeRetiredAppCopies, removeRetiredMcpEntries } from './retiredResources';
 import { ASSISTANT_PRESETS } from '@/common/config/presets/assistantPresets';
 import { resolvePersistedPresetAgentType, resolvePresetAgentType } from '@/common/config/presets/assistantDefaults';
 import { fuigoHomeDir } from '@process/agent/fuigo/launch';
@@ -702,6 +703,23 @@ const initBuiltinAssistantRules = async (): Promise<void> => {
     mkdirSync(assistantsDir);
   }
 
+  try {
+    const removedEntries = await removeRetiredMcpEntries({
+      get: () => configFile.get('mcp.config').catch((): IMcpServer[] => []),
+      set: (servers) => configFile.set('mcp.config', servers),
+    });
+    if (removedEntries > 0) console.info(`[Wayland] Removed ${removedEntries} retired MCP entr(y/ies)`);
+  } catch (error) {
+    console.warn('[Wayland] Retired MCP entry cleanup failed:', error);
+  }
+  // Drop app-owned copies of resources that no longer ship (see retiredResources.ts).
+  try {
+    const { app } = await import('electron');
+    await removeRetiredAppCopies({ assistantsDir, userDataDir: app?.getPath?.('userData') });
+  } catch {
+    await removeRetiredAppCopies({ assistantsDir });
+  }
+
   for (const preset of ASSISTANT_PRESETS) {
     const assistantId = `builtin-${preset.id}`;
 
@@ -825,8 +843,7 @@ const getBuiltinAssistants = (): AcpBackendConfig[] => {
       preset.id === 'star-office-helper' ||
       preset.id === 'story-roleplay' ||
       preset.id === 'moltbook' ||
-      preset.id === 'beautiful-mermaid' ||
-      preset.id === 'smart-trader';
+      preset.id === 'beautiful-mermaid';
 
     assistants.push({
       id: `builtin-${preset.id}`,

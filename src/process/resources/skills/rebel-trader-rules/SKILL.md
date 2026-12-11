@@ -5,7 +5,7 @@ description: The trading guidance — risk guidelines, the pre-trade gate, the r
 
 # The Rebel Trader Rules
 
-This is the canon. Every other Smart Trader skill runs its decisions through this guidance rather
+This is the canon. Any trading skill or strategy runs its decisions through this guidance rather
 than carrying its own copy, so a change happens in exactly one place.
 
 ## What this document IS, and what it is not
