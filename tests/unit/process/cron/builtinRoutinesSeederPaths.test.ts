@@ -25,7 +25,7 @@ import { resolveBundledWorkflowsDir } from '@process/services/cron/BuiltinRoutin
  *     ...\app.asar.unpacked\resources\bundled-workflows\routines.json; skipping seed
  *
  * Result: ZERO routines seeded in any packaged build, including the
- * `weekday-morning-report` demo routine. The dev layout always worked, so the
+ * `weekly-competitor-watch` demo routine. The dev layout always worked, so the
  * existing seeder suite (which reads the source tree) could never catch it —
  * these tests deliberately simulate the packaged layouts instead.
  */

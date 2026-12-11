@@ -24,6 +24,7 @@
 
 import { ipcBridge } from '@/common';
 import { getDatabase } from '@process/services/database';
+import { enableSkillForCurrentAssistant } from '@process/services/skills/enableSkillForAssistant';
 import { ProcessConfig } from '@process/utils/initStorage';
 import { connectModelRegistryProvider } from '@process/providers/ipc/modelRegistryIpc';
 import type { ProviderId } from '@process/providers/types';
@@ -49,7 +50,6 @@ import {
   findPackScripts,
   runInstallSkillChain,
 } from '@process/services/skills/installSkillPack';
-import { enableSkillForAssistant, SMART_TRADER_ASSISTANT_ID } from '@process/services/skills/enableSkillForAssistant';
 
 /**
  * Self-hosted / "bring your own endpoint" providers: these have NO fixed
@@ -180,7 +180,7 @@ async function applyProposal(
         scan: (dir) => scanPack(dir),
         scripts: (dir) => findPackScripts(dir),
         install: (dir, name) => installExtractedPack(dir, name),
-        enable: (name) => enableSkillForAssistant(SMART_TRADER_ASSISTANT_ID, name),
+        enable: async (name) => (await enableSkillForCurrentAssistant(name)) !== null,
         stagingDir: () => path.join(stagingRoot(), `pack-${uuid()}`),
         cleanup: (dir) => rm(dir, { recursive: true, force: true }),
       });

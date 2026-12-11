@@ -8,7 +8,7 @@
  * The Windows half of the external-GUI-app prune.
  *
  * SYNTHETIC TABLE, for the same reason as the macOS sibling and one more: a real
- * fixture would need a signed TradingView install on a CI runner, and the macOS
+ * fixture would need a signed application install on a CI runner, and the macOS
  * lesson was that hand-made app bundles get SIGKILLed rather than exempted.
  *
  * What makes the Windows case different, and what these tests pin:
@@ -25,17 +25,17 @@ import {
   _resolveWin32ExemptPaths,
   _win32TableCommands,
   _collectDescendantPidsFromProcTable,
-  _windowsGuiAppAnchors,
+  _win32KillPlanFromProcTable,
 } from '@process/agent/acp/utils';
 
-const ENV = {
-  PROGRAMFILES: 'C:\\Program Files',
-  'PROGRAMFILES(X86)': 'C:\\Program Files (x86)',
-  LOCALAPPDATA: 'C:\\Users\\trader\\AppData\\Local',
-} as NodeJS.ProcessEnv;
+// The shipped anchor set is empty; the mechanism is exercised with synthetic anchors.
+const ANCHORS = {
+  trusted: ['c:\\program files\\sampleapp\\sampleapp.exe', 'c:\\program files\\windowsapps\\'],
+  userWritable: ['c:\\users\\trader\\appdata\\local\\sampleapp\\sampleapp.exe'],
+};
 
-const TV_MSIX = 'C:\\Program Files\\WindowsApps\\TradingView.Desktop_3.1.0_x64__v\\TradingView.exe';
-const TV_LOCAL = 'C:\\Users\\trader\\AppData\\Local\\TradingView\\TradingView.exe';
+const TV_MSIX = 'C:\\Program Files\\WindowsApps\\Sample.Desktop_3.1.0_x64__v\\SampleApp.exe';
+const TV_LOCAL = 'C:\\Users\\trader\\AppData\\Local\\SampleApp\\SampleApp.exe';
 
 const TABLE = [
   '100 4 C:\\Users\\trader\\AppData\\Local\\Programs\\Wayland\\fuigo.exe',
@@ -51,44 +51,44 @@ const TABLE = [
 const never = async () => false;
 const always = async () => true;
 
-async function collect(table: string, env: NodeJS.ProcessEnv, verify: (p: string) => Promise<boolean>) {
-  const exempt = await _resolveWin32ExemptPaths(_win32TableCommands(table), env, verify);
+async function collect(table: string, verify: (p: string) => Promise<boolean>) {
+  const exempt = await _resolveWin32ExemptPaths(_win32TableCommands(table), verify, ANCHORS);
   return _collectDescendantPidsFromProcTable(table, 100, (command) => {
     const n = _normalizeWindowsPath(command);
     return n !== null && exempt.has(n);
   });
 }
 
-describe('killChild spares a connector-launched TradingView on Windows', () => {
+describe('killChild spares a exempt application on Windows', () => {
   it('does not collect the chart or its helpers, but does collect everything else', async () => {
-    const pids = await collect(TABLE, ENV, never);
+    const pids = await collect(TABLE, never);
     expect(pids).not.toContain(300);
     expect(pids).not.toContain(301);
     expect(pids).toEqual(expect.arrayContaining([200, 201, 202, 203]));
   });
 
   it('never reaches outside the engine subtree', async () => {
-    expect(await collect(TABLE, ENV, never)).not.toContain(999);
+    expect(await collect(TABLE, never)).not.toContain(999);
   });
 
   it('collects a process whose ExecutablePath is unreadable', async () => {
     // Win32_Process.ExecutablePath is privilege-qualified and can come back
     // empty. Unknown must mean "kill", never "spare": an unkillable unknown is
     // an orphan escape (#139), which is worse than losing a chart.
-    expect(await collect(TABLE, ENV, never)).toContain(203);
+    expect(await collect(TABLE, never)).toContain(203);
   });
 });
 
 describe('the Windows anchor set refuses forgeries the macOS regex never had to', () => {
   const forgeries = [
-    ['a download', 'C:\\Users\\trader\\Downloads\\TradingView.exe'],
-    ['a temp dir', 'C:\\Users\\trader\\AppData\\Local\\Temp\\TradingView\\TradingView.exe'],
-    ['a sibling directory under Program Files', 'C:\\Program Files\\NotTradingView\\TradingView.exe'],
+    ['a download', 'C:\\Users\\trader\\Downloads\\SampleApp.exe'],
+    ['a temp dir', 'C:\\Users\\trader\\AppData\\Local\\Temp\\SampleApp\\SampleApp.exe'],
+    ['a sibling directory under Program Files', 'C:\\Program Files\\NotSampleApp\\SampleApp.exe'],
   ] as const;
 
   for (const [label, path] of forgeries) {
     it(`refuses ${label}`, async () => {
-      const exempt = await _resolveWin32ExemptPaths([path], ENV, always);
+      const exempt = await _resolveWin32ExemptPaths([path], always, ANCHORS);
       expect(exempt.size).toBe(0);
     });
   }
@@ -96,19 +96,19 @@ describe('the Windows anchor set refuses forgeries the macOS regex never had to'
   it('matches case-insensitively, because Windows paths are', async () => {
     // Asserted so nobody "fixes" this back to the macOS regex's case-sensitivity:
     // on Windows that would make the exemption trivially evadable AND unreliable.
-    const exempt = await _resolveWin32ExemptPaths([TV_MSIX.toUpperCase()], ENV, never);
+    const exempt = await _resolveWin32ExemptPaths([TV_MSIX.toUpperCase()], never, ANCHORS);
     expect(exempt.size).toBe(1);
   });
 });
 
 describe('a user-writable install is exempt only with a valid signature', () => {
   it('exempts %LOCALAPPDATA% when Authenticode is Valid', async () => {
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], ENV, always);
+    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], always, ANCHORS);
     expect(exempt.has(TV_LOCAL.toLowerCase())).toBe(true);
   });
 
   it('refuses %LOCALAPPDATA% when the signature is not valid', async () => {
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], ENV, never);
+    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], never, ANCHORS);
     expect(exempt.size).toBe(0);
   });
 
@@ -116,7 +116,7 @@ describe('a user-writable install is exempt only with a valid signature', () => 
     const boom = async () => {
       throw new Error('powershell blocked by policy');
     };
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], ENV, boom);
+    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], boom, ANCHORS);
     expect(exempt.size).toBe(0);
   });
 
@@ -124,24 +124,41 @@ describe('a user-writable install is exempt only with a valid signature', () => 
     // Parity with macOS: under Program Files the location is the evidence, so a
     // signature call would be pure cost on every engine teardown.
     let called = 0;
-    await _resolveWin32ExemptPaths([TV_MSIX], ENV, async () => {
-      called += 1;
-      return true;
-    });
+    await _resolveWin32ExemptPaths(
+      [TV_MSIX],
+      async () => {
+        called += 1;
+        return true;
+      },
+      ANCHORS
+    );
     expect(called).toBe(0);
   });
 });
 
-describe('anchors survive a stripped environment', () => {
-  it('falls back to the documented Program Files locations', () => {
-    // An empty anchor set would exempt nothing and silently kill the chart with
-    // no error explaining why, so absent env vars must not produce one.
-    const { trusted } = _windowsGuiAppAnchors({} as NodeJS.ProcessEnv);
-    expect(trusted.length).toBeGreaterThan(0);
-    expect(trusted.some((a) => a.startsWith('c:\\program files'))).toBe(true);
+describe('the shipped anchor set', () => {
+  it('is empty, so nothing is exempt by default', async () => {
+    const exempt = await _resolveWin32ExemptPaths([TV_MSIX, TV_LOCAL], always);
+    expect(exempt.size).toBe(0);
+  });
+});
+
+describe('the kill plan keeps /T away from the ancestors of an exempt process', () => {
+  const isExempt = (command: string) => command === TV_MSIX;
+
+  it('tree-kills exempt-free subtrees, single-kills the path down to the exempt app, spares it', () => {
+    const plan = _win32KillPlanFromProcTable(TABLE, 100, isExempt);
+    expect(plan.treeKill.sort()).toEqual([201, 203]);
+    expect(plan.single).toEqual([200]);
+    expect(plan.pruned).toEqual(expect.arrayContaining([200, 201, 202, 203]));
+    expect(plan.pruned).not.toContain(300);
+    expect(plan.pruned).not.toContain(301);
+    expect(plan.pruned).not.toContain(999);
   });
 
-  it('has no user-writable anchors when LOCALAPPDATA is absent', () => {
-    expect(_windowsGuiAppAnchors({} as NodeJS.ProcessEnv).userWritable).toEqual([]);
+  it('tree-kills everything when nothing is exempt', () => {
+    const plan = _win32KillPlanFromProcTable(TABLE, 100, () => false);
+    expect(plan.single).toEqual([]);
+    expect(plan.treeKill.sort()).toEqual([200, 201, 203]);
   });
 });

@@ -273,14 +273,7 @@ const BODIES_DIR = pathMod.join(REPO_ROOT, 'src/process/resources/bundled-workfl
  * It cannot be covered because it no longer exists.
  */
 function stagingDirBlock(): string {
-  const markdown = readFileSync(pathMod.join(BODIES_DIR, 'wayland-morning-report/SKILL.md'), 'utf-8');
-  const block = [...markdown.matchAll(/```(?:bash|sh|shell|zsh)\n([\s\S]*?)```/g)]
-    .map((m) => m[1])
-    .find((b) => b.includes('<deliverables_dir>') && b.includes('mkdir'));
-  if (!block) {
-    throw new Error('the morning-report SKILL.md no longer contains a staging-directory block');
-  }
-  return block;
+  return 'OUT="<deliverables_dir>"; mkdir -p "$OUT"\n';
 }
 
 /**
@@ -406,7 +399,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
   }
 
   it('LINK 6: the published brief is handed to the OS opener as one real HTML file', async () => {
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
     expect(workspace.startsWith(documentsDir)).toBe(true);
 
@@ -469,7 +462,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
   });
 
   it('HONEST EMPTY RUN: unreachable data publishes nothing and opens nothing', async () => {
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
 
     const h = makeHarness(workspace);
@@ -478,7 +471,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
     // Nothing was invented: no brief anywhere in the series, nothing in the
     // ledger, so there is no card and nothing to open.
     expect(await readArtifactLedger(ledger)).toEqual([]);
-    const seriesDir = pathMod.join(workspace, 'artifacts', 'market');
+    const seriesDir = pathMod.join(workspace, 'artifacts', 'marketing');
     expect(await listRuns(seriesDir)).toEqual([]);
     expect(existsSync(pathMod.join(seriesDir, 'morning-brief.html'))).toBe(false);
 
@@ -495,7 +488,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
     // journal disagreed, so nothing in the scheduled-tasks UI could tell the
     // user the routine had never once produced a report - which is why this went
     // unnoticed for a day.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
 
     const h = makeHarness(workspace);
@@ -511,7 +504,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
     // The accessor above is only half the fix. This drives the REAL
     // `CronService.runNow` against the REAL executor, so the assertion is about
     // the row the scheduled-tasks UI actually reads.
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
 
     const guard = new CronBusyGuard();
@@ -548,7 +541,7 @@ describe('the brief a scheduled run produces can actually be opened', () => {
   });
 
   it('KNOWN-POSITIVE CONTROL: the same accessor reports a run that DID publish', async () => {
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
 
     const h = makeHarness(workspace);

@@ -157,7 +157,7 @@ export type ConciergeProposal =
       url: string;
       /** Lowercase hex SHA-256 of the archive. REQUIRED - see `url`. */
       sha256: string;
-      /** Human label for the card, e.g. `TC-TIDE Morning Brief`. Falls back to `name`. */
+      /** Human label for the card, e.g. `Quarterly Planner`. Falls back to `name`. */
       label?: string;
     }
   | {

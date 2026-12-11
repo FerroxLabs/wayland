@@ -182,9 +182,9 @@ function seededRoutine(): CronJob {
         backend: 'fuigo' as CronJob['metadata']['agentType'],
         name: 'Morning Brief',
         mode: 'bypassPermissions',
-        // Exactly what BuiltinRoutinesSeeder writes for `weekday-morning-report`,
+        // Exactly what BuiltinRoutinesSeeder writes for `weekly-competitor-watch`,
         // whose own declared output is `artifacts/market/`.
-        configOptions: { kind: 'routine', routineId: 'weekday-morning-report', artifactSeries: SERIES },
+        configOptions: { kind: 'routine', routineId: 'weekly-competitor-watch', artifactSeries: SERIES },
       },
     },
     state: { runCount: 0, retryCount: 0, maxRetries: 3 },

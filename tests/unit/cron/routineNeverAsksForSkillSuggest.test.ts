@@ -205,7 +205,7 @@ import { loadBundledRoutines, seedBuiltinRoutines } from '@process/services/cron
 
 import { skillSuggestWatcher } from '@process/services/cron/SkillSuggestWatcher';
 
-const MORNING_ROUTINE_ID = 'weekday-morning-report';
+const MORNING_ROUTINE_ID = 'weekly-competitor-watch';
 
 function makeRepo(jobs: CronJob[]): ICronRepository {
   return {

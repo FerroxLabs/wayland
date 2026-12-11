@@ -23,7 +23,6 @@
 'use strict';
 
 const fs = require('fs');
-const { verifyTvControl } = require('./prepareTvControl');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
@@ -52,7 +51,6 @@ const REQUIRED = [
   { rel: 'skills-library', critical: true, kind: 'skill-pack' },
   { rel: 'bundled-workflows', critical: true, kind: 'skill-pack' },
   { rel: 'bundled-officecli', critical: true, kind: 'officecli-bundle' },
-  { rel: 'bundled-tvcontrol', critical: true, kind: 'tvcontrol-bundle' },
   {
     rel: 'managed-cli-shims/officecli',
     critical: true,
@@ -1131,7 +1129,6 @@ function isNonEmpty(
   verifyCandidateCapabilitySeal = verifyCapabilitySeal,
   darwinSignedCheck = isDarwinDeveloperIdSigned,
   requireDarwinSignature = false,
-  tvControlAuthority,
   fuigoPin = fuigoAuthority
 ) {
   // Per-resource, NOT cumulative. `hub` is optional and absent on every build, so
@@ -1156,7 +1153,6 @@ function isNonEmpty(
       return true;
     }
     if (!st.isDirectory()) return false;
-    if (kind === 'tvcontrol-bundle') return verifyTvControl(p, tvControlAuthority);
     if (kind === 'officecli-bundle') {
       const entries = fs.readdirSync(p, { withFileTypes: true });
       if (entries.some((entry) => !entry.isDirectory() || !/^(darwin|linux|win32)-(x64|arm64)$/.test(entry.name))) {
@@ -1428,7 +1424,6 @@ function verifyPackagedResources(options = {}) {
         verifyCandidateCapabilitySeal,
         darwinSignedCheck,
         requireDarwinSignature,
-        options.tvControlAuthority,
         options.fuigoAuthority
       );
       if (ok) {

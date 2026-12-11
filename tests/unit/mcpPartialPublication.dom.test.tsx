@@ -59,12 +59,12 @@ vi.mock('@renderer/hooks/mcp/messageQueue', () => ({
 const message = { info: vi.fn(), success: vi.fn(), warning: vi.fn(), error: vi.fn() };
 
 const makeServer = (overrides?: Partial<IMcpServer>): IMcpServer => ({
-  id: 'mcp_tvcontrol',
-  name: 'tvcontrol',
+  id: 'mcp_sample_connector',
+  name: 'sample-connector',
   enabled: false,
   createdAt: 1000,
   updatedAt: 1000,
-  transport: { type: 'stdio' as const, command: 'npx', args: ['@ferroxlabs/tvcontrol'] },
+  transport: { type: 'stdio' as const, command: 'npx', args: ['@example/sample-connector'] },
   ...overrides,
 });
 
@@ -135,11 +135,11 @@ describe('MCP partial publication', () => {
 
     let committed: unknown;
     await act(async () => {
-      committed = await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      committed = await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
 
     expect(committed).toBeTruthy();
-    expect(findSaved(store.servers, 'mcp_tvcontrol')?.enabled).toBe(true);
+    expect(findSaved(store.servers, 'mcp_sample_connector')?.enabled).toBe(true);
     // The connector was never pulled back out of Claude Code and Fuigo.
     expect(bridgeMocks.removeMcpFromAgents).not.toHaveBeenCalled();
     // The agent that refused it is named, with its reason.
@@ -166,10 +166,10 @@ describe('MCP partial publication', () => {
     const { rendered, store } = renderToggle([makeServer()]);
 
     await act(async () => {
-      await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
 
-    const saved = findSaved(store.servers, 'mcp_tvcontrol');
+    const saved = findSaved(store.servers, 'mcp_sample_connector');
     expect(saved?.lastError ?? '').not.toContain(MCP_PUBLICATION_DIVERGENCE_MARKER);
     expect(saved?.status).not.toBe('error');
   });
@@ -181,10 +181,12 @@ describe('MCP partial publication', () => {
     const { rendered, store } = renderToggle([makeServer()]);
 
     await act(async () => {
-      await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
 
-    expect(findSaved(store.servers, 'mcp_tvcontrol')?.publicationGaps).toEqual(['qwen:Qwen Code: spawn qwen ENOENT']);
+    expect(findSaved(store.servers, 'mcp_sample_connector')?.publicationGaps).toEqual([
+      'qwen:Qwen Code: spawn qwen ENOENT',
+    ]);
   });
 
   it('clears the recorded gap once a later publication reaches every agent', async () => {
@@ -203,9 +205,9 @@ describe('MCP partial publication', () => {
     const { rendered, store } = renderToggle([makeServer()]);
 
     await act(async () => {
-      await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
-    expect(findSaved(store.servers, 'mcp_tvcontrol')?.publicationGaps).toHaveLength(1);
+    expect(findSaved(store.servers, 'mcp_sample_connector')?.publicationGaps).toHaveLength(1);
 
     // qwen is fixed; the user turns the connector off and on again.
     bridgeMocks.syncMcpToAgents.mockResolvedValue({
@@ -219,13 +221,13 @@ describe('MCP partial publication', () => {
       },
     });
     await act(async () => {
-      await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', false);
+      await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', false);
     });
     await act(async () => {
-      await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
 
-    const repaired = findSaved(store.servers, 'mcp_tvcontrol');
+    const repaired = findSaved(store.servers, 'mcp_sample_connector');
     expect(repaired?.enabled).toBe(true);
     expect(repaired?.publicationGaps ?? []).toEqual([]);
   });
@@ -248,11 +250,11 @@ describe('MCP partial publication', () => {
 
     let committed: unknown;
     await act(async () => {
-      committed = await rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true);
+      committed = await rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true);
     });
 
     expect(committed).toBe(false);
-    expect(findSaved(store.servers, 'mcp_tvcontrol')?.enabled).toBe(false);
+    expect(findSaved(store.servers, 'mcp_sample_connector')?.enabled).toBe(false);
     expect(Message.error).toHaveBeenCalledWith('settings.mcpSyncError');
   });
 
@@ -270,11 +272,11 @@ describe('MCP partial publication', () => {
     const { rendered, store } = renderToggle([makeServer()]);
 
     await act(async () => {
-      await expect(rendered.result.current.handleToggleMcpServer('mcp_tvcontrol', true)).rejects.toThrow(
+      await expect(rendered.result.current.handleToggleMcpServer('mcp_sample_connector', true)).rejects.toThrow(
         'publication rollback was incomplete'
       );
     });
 
-    expect(findSaved(store.servers, 'mcp_tvcontrol')?.lastError).toContain(MCP_PUBLICATION_DIVERGENCE_MARKER);
+    expect(findSaved(store.servers, 'mcp_sample_connector')?.lastError).toContain(MCP_PUBLICATION_DIVERGENCE_MARKER);
   });
 });

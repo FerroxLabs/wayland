@@ -335,7 +335,7 @@ export type ImportedSkillResult = {
    */
   enabledFor: string | null;
   /**
-   * That assistant's own NAME, for showing the user. `builtin-smart-trader` is
+   * That assistant's own NAME, for showing the user. `builtin-<preset>` is
    * an id, not something a buyer should be shown.
    */
   enabledForLabel: string | null;

@@ -29,7 +29,7 @@ export type McpSource = AcpBackendAll | 'gemini' | 'wayland';
  * A bare `success: boolean` cannot express the three states a user has to be
  * able to tell apart, and collapsing them is what produced the banner
  * "MCP configuration removal partially failed: claude:Claude Code:
- * user/com.ferroxlabs-tvcontrol: failed: Command timed out after 5000ms,
+ * user/com.example-connector: failed: Command timed out after 5000ms,
  * qwen:Qwen Code: user: Comma... Server not found in project settings" -
  * one sentence concatenating a state we do not know with a state that is a
  * success.

@@ -52,7 +52,6 @@ Sections (pass \`section\`, default "overview"):
 - "configPaths": the resolved app config directory AND the separate engine config directory. Answers "where is my config?" / "there seem to be two config paths" / "a stale config survived my reinstall".
 - "voice": whether the bundled on-device speech model is complete on disk (speech IN), and which local synthesizer this OS resolves to (speech OUT). Answers "why can't it hear me?" / "why doesn't it talk back?". IMPORTANT: the speech-out half reports RESOLUTION only — it does not and cannot check that a system voice is installed or that audio would be produced, so never report it as "text to speech is available".
 - "agentInstalls": for each agent Wayland installed, whether its install receipt is intact, orphaned (folder with no receipt), unreadable, mismatched, or points at a program that is no longer on disk. Answers "I installed this agent and it isn't there" — the app itself cannot tell a broken install from one that never happened.
-- "tvControl": whether the TVControl connector is present in settings and switched on. Answers "is TVControl set up?". IMPORTANT: this reads the settings file only — it does NOT connect to TVControl or TradingView, so never report a live chart as reachable on the strength of it.
 - "recentErrors": recent redacted error/warning lines tailed from the log directory.
 
 Output is bounded JSON. This tool cannot change settings — it only reports.`;
@@ -79,7 +78,6 @@ async function main(): Promise<void> {
           'configPaths',
           'voice',
           'agentInstalls',
-          'tvControl',
           'recentErrors',
         ])
         .optional()
@@ -95,7 +93,6 @@ async function main(): Promise<void> {
           configPaths: () => handler.configPaths(),
           voice: () => handler.voice(),
           agentInstalls: () => handler.agentInstalls(),
-          tvControl: () => handler.tvControl(),
           recentErrors: () => handler.recentErrors(),
         } as const;
         const result =

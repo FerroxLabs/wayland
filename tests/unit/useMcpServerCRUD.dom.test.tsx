@@ -1587,7 +1587,7 @@ describe('useMcpServerCRUD', () => {
       expect(outcome).toBe(false);
     });
 
-    // #1375: a TVControl publication took 22 s to reach every agent; a probe
+    // #1375: a connector publication took 22 s to reach every agent; a probe
     // status write landed meanwhile, the commit lost its revision check and the
     // fresh publication was revoked (enabled:false, status:connected, 113 tools).
     it('keeps a new publication when only a probe status write landed while it was in flight', async () => {

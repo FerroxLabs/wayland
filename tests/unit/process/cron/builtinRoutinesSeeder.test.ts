@@ -77,9 +77,9 @@ describe('built-in routines seeder', () => {
     await seedBuiltinRoutines(service);
     const seededRoutineIds = [...jobs.values()].map((j) => j.routineId);
     // The routine id and the workflow it runs are DIFFERENT strings
-    // (`weekday-morning-report` fires `wayland-morning-report`); conflating them
+    // (`weekly-competitor-watch` fires `wayland-competitor-watch`); conflating them
     // is how a caller ends up referring to a routine that does not exist.
-    expect(seededRoutineIds).toContain('weekday-morning-report');
+    expect(seededRoutineIds).toContain('weekly-competitor-watch');
   });
 
   it('seeds every routine, and leaves all of them DISABLED', async () => {

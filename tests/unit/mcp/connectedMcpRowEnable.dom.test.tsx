@@ -49,10 +49,10 @@ import { bindMcpPrepublicationProbeTruth } from '@process/services/mcpServices/m
 
 const disabledServer: IMcpServer = {
   id: 'mcp-tv',
-  name: 'com.ferroxlabs-tvcontrol',
+  name: 'com.example-sample-connector',
   enabled: false,
   status: 'disconnected',
-  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
   createdAt: 10,
   updatedAt: 20,
   source: 'custom',
@@ -99,7 +99,7 @@ describe('a failed probe is evidence, not a command', () => {
       success: true,
       data: bindMcpPrepublicationProbeTruth(enabledServer, {
         success: false,
-        error: 'spawn ["bunx","--bun","@ferroxlabs/tvcontrol@2.3.1"] code=-32000',
+        error: 'spawn ["bunx","--bun","@example/sample-connector@2.3.1"] code=-32000',
       }),
     });
 

@@ -20,7 +20,7 @@ import * as path from 'node:path';
  *
  *   1. The path could not be exercised by a test or an agent without editing
  *      the developer's own live configs. It reached them. An entry named
- *      `tvcontrol-broken` pointing at a path that does not exist was left in a
+ *      `connector-broken` pointing at a path that does not exist was left in a
  *      real `~/.claude.json`, and every one of those tools tried to spawn it on
  *      startup.
  *   2. `WAYLAND_HOME` / `WAYLAND_DEV_PROFILE` do not help. They isolate

@@ -128,12 +128,6 @@ extraResources:
     to: app.png
   - from: resources/bundled-bun
     to: bundled-bun
-  # Frozen TVControl dependency tree. Dedicated node_modules matcher prevents
-  # electron-builder's automatic production-dependency filtering of nested roots.
-  - from: resources/bundled-tvcontrol/node_modules
-    to: bundled-tvcontrol/node_modules
-    filter:
-      - '**/*'
   # Fuigo engine (pre-compiled per platform/arch, staged from npm with pinned digests)
   - from: resources/bundled-fuigo
     to: bundled-fuigo

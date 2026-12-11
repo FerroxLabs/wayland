@@ -164,7 +164,7 @@ export function ensureFuigoHome(homeDir: string, config: string = FUIGO_MANAGED_
  * `session/new` (the profile is process-wide, so every MCP child inherits
  * it): loopback HTTP to 127.0.0.1 OK, `node -e` subprocess OK, writes to the
  * temp dir OK, writes to `$HOME` and `~/.npm/_npx` EPERM. That last one is
- * every `npx`-launched connector — including the TC-TIDE brief's TVControl
+ * every `npx`-launched connector — including any packaged MCP
  * fallback — so a chat with MCP servers must keep the sandbox OFF, and there
  * is no Desktop-side sandbox setting left to key it on (Core's `strict |
  * trusted_local_smart` profile lived in Core's own config.toml and went with
@@ -323,8 +323,8 @@ export function fuigoCompatIsolationEnv(): Record<string, string> {
   // `admit_client_mcp_servers` treats every name in the user's `~/.claude.json`
   // as a "Claude-sourced" server and silently drops any client-forwarded stdio
   // server with the same name — and Wayland's own Library publication writes
-  // its connectors into `~/.claude.json` (`com-ferroxlabs-tvcontrol`, ...).
-  // Net effect on 1.0.15/1.0.16: TVControl vanished from every Fuigo session
+  // its connectors into `~/.claude.json` (`com-ferroxlabs-<name>`, ...).
+  // Net effect on 1.0.15/1.0.16: Library connectors vanished from every Fuigo session
   // on a machine with Claude Code installed, with no log line. The managed
   // `[claude_compat] imported = true` marker (FUIGO_MANAGED_CONFIG) is what
   // keeps the user's servers out when this is ON. Measured on the staged

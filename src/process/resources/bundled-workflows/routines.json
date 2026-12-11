@@ -132,17 +132,6 @@
     }
   },
   {
-    "id": "weekday-morning-report",
-    "name": "Weekday morning report",
-    "description": "Weekday pre-open: read your own chart across your watchlist, write the morning brief, and report whether the run was complete, partial, or empty.",
-    "schedule": "0 7 * * 1-5",
-    "timezone": "local",
-    "workflow": "wayland-morning-report",
-    "inputs": {
-      "output_dir": "artifacts/market/"
-    }
-  },
-  {
     "id": "weekly-support-review",
     "name": "Weekly support review",
     "description": "Friday morning: pull weekly support metrics, SLA compliance check, pattern detection.",

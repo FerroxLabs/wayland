@@ -31,10 +31,10 @@ const OBSERVED_CALL_MS = 6_000;
 
 const server: IMcpServer = {
   id: 'mcp-tv',
-  name: 'com-ferroxlabs-tvcontrol',
+  name: 'com-example-sample-connector',
   enabled: true,
   status: 'disconnected',
-  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
   createdAt: 1,
   updatedAt: 2,
   source: 'custom',

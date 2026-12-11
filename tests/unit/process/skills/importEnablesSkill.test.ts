@@ -39,7 +39,7 @@ const { enableSkillForCurrentAssistant, resolveCurrentAssistantId, enableSkillFo
 
 const assistants = () => [
   { id: 'builtin-concierge', name: 'Concierge', enabledSkills: ['concierge'] },
-  { id: 'builtin-smart-trader', name: 'Smart Trader', enabledSkills: ['tvcontrol-setup'] },
+  { id: 'builtin-sample', name: 'Sample Assistant', enabledSkills: ['sample-skill'] },
 ];
 
 beforeEach(() => {
@@ -49,8 +49,8 @@ beforeEach(() => {
 
 describe('resolveCurrentAssistantId mirrors the composer', () => {
   it('uses the selected preset assistant', async () => {
-    store.set('guid.lastSelectedAgent', 'custom:builtin-smart-trader');
-    expect(await resolveCurrentAssistantId()).toBe('builtin-smart-trader');
+    store.set('guid.lastSelectedAgent', 'custom:builtin-sample');
+    expect(await resolveCurrentAssistantId()).toBe('builtin-sample');
   });
 
   it('falls back to Concierge on a fresh profile, exactly as the composer does', async () => {
@@ -74,18 +74,18 @@ describe('resolveCurrentAssistantId mirrors the composer', () => {
 
 describe('enableSkillForCurrentAssistant', () => {
   it('switches the skill on for the selected assistant, keeping what was there', async () => {
-    store.set('guid.lastSelectedAgent', 'custom:builtin-smart-trader');
-    expect(await enableSkillForCurrentAssistant('tide-morning-brief')).toBe('builtin-smart-trader');
+    store.set('guid.lastSelectedAgent', 'custom:builtin-sample');
+    expect(await enableSkillForCurrentAssistant('sample-pack')).toBe('builtin-sample');
     const st = (store.get('assistants') as Array<{ id: string; enabledSkills: string[] }>).find(
-      (a) => a.id === 'builtin-smart-trader'
+      (a) => a.id === 'builtin-sample'
     );
     // APPEND ONLY - a user's curation must survive an install.
-    expect(st?.enabledSkills).toEqual(['tvcontrol-setup', 'tide-morning-brief']);
+    expect(st?.enabledSkills).toEqual(['sample-skill', 'sample-pack']);
   });
 
   it('leaves every other assistant untouched', async () => {
-    store.set('guid.lastSelectedAgent', 'custom:builtin-smart-trader');
-    await enableSkillForCurrentAssistant('tide-morning-brief');
+    store.set('guid.lastSelectedAgent', 'custom:builtin-sample');
+    await enableSkillForCurrentAssistant('sample-pack');
     const c = (store.get('assistants') as Array<{ id: string; enabledSkills: string[] }>).find(
       (a) => a.id === 'builtin-concierge'
     );
@@ -93,25 +93,25 @@ describe('enableSkillForCurrentAssistant', () => {
   });
 
   it('is idempotent - a re-import cannot duplicate the entry', async () => {
-    store.set('guid.lastSelectedAgent', 'custom:builtin-smart-trader');
-    await enableSkillForCurrentAssistant('tide-morning-brief');
-    await enableSkillForCurrentAssistant('tide-morning-brief');
+    store.set('guid.lastSelectedAgent', 'custom:builtin-sample');
+    await enableSkillForCurrentAssistant('sample-pack');
+    await enableSkillForCurrentAssistant('sample-pack');
     const st = (store.get('assistants') as Array<{ id: string; enabledSkills: string[] }>).find(
-      (a) => a.id === 'builtin-smart-trader'
+      (a) => a.id === 'builtin-sample'
     );
-    expect(st?.enabledSkills).toEqual(['tvcontrol-setup', 'tide-morning-brief']);
+    expect(st?.enabledSkills).toEqual(['sample-skill', 'sample-pack']);
   });
 
   it('returns null and writes nothing when there is no assistant to attach to', async () => {
     store.set('guid.lastSelectedAgent', 'fuigo');
     const before = JSON.stringify(store.get('assistants'));
-    expect(await enableSkillForCurrentAssistant('tide-morning-brief')).toBeNull();
+    expect(await enableSkillForCurrentAssistant('sample-pack')).toBeNull();
     expect(JSON.stringify(store.get('assistants'))).toBe(before);
   });
 
   it('never invents an assistant for an id that does not exist', async () => {
     store.set('guid.lastSelectedAgent', 'custom:builtin-does-not-exist');
-    expect(await enableSkillForCurrentAssistant('tide-morning-brief')).toBeNull();
+    expect(await enableSkillForCurrentAssistant('sample-pack')).toBeNull();
     expect((store.get('assistants') as unknown[]).length).toBe(2);
   });
 
@@ -119,12 +119,12 @@ describe('enableSkillForCurrentAssistant', () => {
     // The skill is on disk and registered by this point; losing the convenience
     // must never cost the user the pack.
     store.set('assistants', 'not-an-array');
-    await expect(enableSkillForCurrentAssistant('tide-morning-brief')).resolves.toBeNull();
+    await expect(enableSkillForCurrentAssistant('sample-pack')).resolves.toBeNull();
   });
 });
 
 describe('the underlying single-assistant write is unchanged', () => {
   it('still reports false for an unknown assistant', async () => {
-    expect(await enableSkillForAssistant('nope', 'tide-morning-brief')).toBe(false);
+    expect(await enableSkillForAssistant('nope', 'sample-pack')).toBe(false);
   });
 });

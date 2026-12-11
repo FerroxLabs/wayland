@@ -107,9 +107,9 @@ const PROPOSE_BLOCK = [
   'Sure — I can wire that up.',
   '[CONCIERGE_PROPOSE]',
   'kind: add_mcp',
-  'name: tvcontrol',
+  'name: sample-connector',
   'command: bunx',
-  'args: --bun @ferroxlabs/tvcontrol@2.3.1',
+  'args: --bun @example/sample-connector@2.3.1',
   '[/CONCIERGE_PROPOSE]',
   'Apply it and I will use it.',
 ].join('\n');
@@ -147,7 +147,7 @@ describe('concierge add_mcp Apply', () => {
     expect(result.ok).toBe(true);
     // The declaration IS saved - the feature still does its one honest job.
     expect(state.mcpServers).toHaveLength(1);
-    expect(state.mcpServers[0]).toMatchObject({ name: 'tvcontrol', enabled: false, status: 'disconnected' });
+    expect(state.mcpServers[0]).toMatchObject({ name: 'sample-connector', enabled: false, status: 'disconnected' });
     expect(state.mcpServers[0].transport).toMatchObject({ command: 'bunx' });
 
     // Nothing was probed, so nothing may be published: only `enabled` servers
@@ -161,7 +161,7 @@ describe('concierge add_mcp Apply', () => {
     // "did not answer", which would itself be a claim about a probe that never
     // ran. It states a persist (true) and an instruction (true).
     const summary = String((result as { summary?: string }).summary);
-    expect(summary).toContain('tvcontrol');
+    expect(summary).toContain('sample-connector');
     expect(summary).toContain('MCP Library');
     for (const unchecked of ['tools', 'did not answer', 'connected', 'it answered']) {
       expect(summary.toLowerCase()).not.toContain(unchecked);
@@ -171,7 +171,7 @@ describe('concierge add_mcp Apply', () => {
   it('still refuses a duplicate name without touching the stored list', async () => {
     // Control that the pre-accept validation path survived the change: this is
     // the one check that legitimately runs before any write.
-    getSpy.mockResolvedValue([{ name: 'tvcontrol' }]);
+    getSpy.mockResolvedValue([{ name: 'sample-connector' }]);
     storeDetectedProposal();
 
     const result = await state.handler!({ conversationId: 'c1', msgId: 'm1', action: 'accept' });

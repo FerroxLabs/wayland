@@ -9,16 +9,14 @@ import { describe, expect, it } from 'vitest';
  * directory" on a user's machine. Nothing in CI ever sees it, because nothing
  * in CI runs the skill.
  *
- * This is not hypothetical. TVControl's `pine-develop` skill ships inside the
- * connector's npm package, where `scripts/pine_pull.js` and
- * `scripts/pine_push.js` sit beside it. Bundled into Wayland, the SKILL.md
- * came across and the scripts did not - they depend on `chrome-remote-interface`,
- * which Wayland does not carry - so every `node scripts/pine_push.js` in it was
- * dead on arrival.
+ * This is not hypothetical. A skill authored inside a connector's npm package
+ * has its scripts beside it. Bundled into Wayland, the SKILL.md came across and
+ * the scripts did not - they depended on a package Wayland does not carry - so
+ * every `node scripts/...` command in it was dead on arrival.
  *
  * `marketOpenReportScriptRefs.test.ts` already guards this for ONE skill,
  * against a hand-maintained list of three documents. A skill added later is not
- * on that list and is therefore unguarded, which is exactly how pine-develop
+ * on that list and is therefore unguarded, which is exactly how such a skill
  * would have shipped. This sweeps the whole bundled corpus instead, so the
  * guard covers a skill the day it lands rather than the day someone remembers
  * to add it.
@@ -144,9 +142,9 @@ describe('every script a bundled skill tells the agent to run is actually shippe
   it('the sweep reaches the corpus, so a green result is not an empty one', () => {
     // Guard against a silent SHRINK, not just a silent zero: a regex change
     // that stopped matching fenced blocks would drop most of these and still
-    // report success. Measured on this tree: 23 references across 7 skills.
-    expect(references.length).toBeGreaterThan(15);
-    expect(new Set(references.map((r) => r.skill)).size).toBeGreaterThan(4);
+    // report success. Measured on this tree: see the floor below.
+    expect(references.length).toBeGreaterThan(10);
+    expect(new Set(references.map((r) => r.skill)).size).toBeGreaterThanOrEqual(4);
   });
 
   it('names no script that does not exist on disk', () => {

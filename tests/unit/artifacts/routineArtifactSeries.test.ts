@@ -61,7 +61,7 @@ describe('a routine publishes into the series its own prompt already names', () 
   it('the corpus under test is the real one', () => {
     // Known-positive control: the zero-offender assertions below only mean
     // something because these two counts are non-zero on the real file.
-    expect(routines.length).toBe(13);
+    expect(routines.length).toBe(12);
     const priorRunInputs = routines.flatMap((routine) =>
       Object.entries(routine.inputs ?? {}).filter(([key]) => PRIOR_RUN_INPUT_KEYS.has(key))
     );
@@ -80,9 +80,9 @@ describe('a routine publishes into the series its own prompt already names', () 
         if (segments[1] !== series) offenders.push(`${routine.id}.${key} = ${value} (series ${series})`);
       }
     }
-    // Control: five routines declare an artifacts/ path (four reads + the
-    // morning report write). A scan that found none would pass vacuously.
-    expect(checked).toBe(5);
+    // Control: four routines declare an artifacts/ path (prior-run reads). A
+    // scan that found none would pass vacuously.
+    expect(checked).toBe(4);
     expect(offenders).toEqual([]);
   });
 

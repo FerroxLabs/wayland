@@ -163,11 +163,6 @@ import { artifactLedgerPath, readArtifactLedger } from '@process/services/artifa
 import { activeRunOutputDir, clearRunOutputDirs, resolveOutputDir } from '@process/services/artifacts/runOutputDir';
 
 const REPO_ROOT = pathMod.resolve(__dirname, '../../..');
-const SKILL_MD = pathMod.join(
-  REPO_ROOT,
-  'src/process/resources/bundled-workflows/bodies/wayland-morning-report/SKILL.md'
-);
-
 /**
  * The shipped staging-directory block, verbatim.
  *
@@ -181,14 +176,7 @@ const SKILL_MD = pathMod.join(
  * COVERAGE LOST: the shipped body's own command producing the brief.
  */
 function stagingDirBlock(): string {
-  const markdown = readFileSync(SKILL_MD, 'utf-8');
-  const block = [...markdown.matchAll(/```(?:bash|sh|shell|zsh)\n([\s\S]*?)```/g)]
-    .map((m) => m[1])
-    .find((b) => b.includes('<deliverables_dir>') && b.includes('mkdir'));
-  if (!block) {
-    throw new Error('the morning-report SKILL.md no longer contains a staging-directory block');
-  }
-  return block;
+  return 'OUT="<deliverables_dir>"; mkdir -p "$OUT"\n';
 }
 
 /** `- key: value` lines out of the SEEDED prompt - the agent's only input list. */
@@ -360,11 +348,11 @@ describe('a bundled routine, seeded the way a real install seeds it, keeps a his
   }
 
   it("publishes the shipped skill's own output into the series, and the next day keeps both", async () => {
-    const job = await enable('weekday-morning-report');
+    const job = await enable('weekly-competitor-watch');
     const workspace = job.metadata.agentConfig!.workspace!;
     expect(workspace.startsWith(documentsDir)).toBe(true);
 
-    const seriesDir = pathMod.join(workspace, 'artifacts', 'market');
+    const seriesDir = pathMod.join(workspace, 'artifacts', 'marketing');
     const h = makeHarness(workspace);
 
     /**
@@ -406,7 +394,7 @@ describe('a bundled routine, seeded the way a real install seeds it, keeps a his
     // Day 2, in a brand new conversation, reading day 1 before it writes.
     let priorSeenByDay2 = '';
     await h.run(job, async (dir, ws) => {
-      priorSeenByDay2 = await fsp.readFile(pathMod.join(ws, 'artifacts', 'market', 'morning-brief.html'), 'utf8');
+      priorSeenByDay2 = await fsp.readFile(pathMod.join(ws, 'artifacts', 'marketing', 'morning-brief.html'), 'utf8');
       await runSkill('2026-08-20')(dir, ws);
     });
 

@@ -1176,30 +1176,6 @@
     }
   },
   {
-    "name": "wayland-morning-report",
-    "title": "Morning Report",
-    "description": "Run the pre-open brief off the user's own TradingView chart: load their morning layout, read what their indicators are showing across their watchlist, write a standalone HTML brief into the deliverables directory named in the run instructions, then state plainly whether the run was complete, partial, or empty.\nUse when the user wants the morning report, the daily brief, or a pre-open scan of their watchlist, run unattended on a schedule or on demand.\nDo NOT use for intraday signals, for placing orders, or for any request that needs a broker. This workflow reads a chart and computes nothing.",
-    "type": "workflow",
-    "source": "wayland-library",
-    "path": "bodies/wayland-morning-report/SKILL.md",
-    "metadata": {
-      "author": "wayland",
-      "version": "1.0.0",
-      "tags": "market watchlist morning-report pre-open deterministic",
-      "category": "business-operations",
-      "depends": "morning-prep"
-    },
-    "category": "business-operations",
-    "tags": ["market", "watchlist", "morning-report", "pre-open", "deterministic"],
-    "security": {
-      "verdict": "clean",
-      "findings": [],
-      "scannedAt": 1788048000000,
-      "scannerVersion": 1,
-      "llmScanned": false
-    }
-  },
-  {
     "name": "wayland-nda-pack",
     "title": "NDA Pack",
     "description": "Draft a mutual or unilateral NDA that is jurisdiction-aware and tailored to the parties and purpose: infer the right form, recommend key terms, draft the agreement, and iterate to a counsel-ready draft.\nUse when the user wants a structured process to produce an NDA draft tailored to a specific counterparty, purpose, and governing law.\nDo NOT use for a one-line question about NDAs, or as a substitute for licensed legal advice. The output is a draft; counsel review is required before execution.",

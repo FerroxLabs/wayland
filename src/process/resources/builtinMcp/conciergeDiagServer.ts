@@ -15,7 +15,7 @@
  *
  * It is strictly READ-ONLY. It reads on-disk sources whose paths are injected
  * via `deps` (tests) or `env` (the stdio transport, wired by the lead):
- *   - config JSON  (`mcp.config`)            → MCP health, TVControl connector
+ *   - config JSON  (`mcp.config`)            → MCP health
  *   - cron SQLite  (`cron_jobs` table)       → scheduled-task health
  *   - provider SQLite (`model_registry_providers`, STATE columns only) → provider health
  *   - log dir                                → recent redacted errors
@@ -270,28 +270,6 @@ export type AgentInstallHealth = {
   whyProblem: string | null;
 };
 
-export type TvControlInfo = {
-  /** Is the TVControl connector present in `mcp.config` at all? */
-  present: boolean;
-  /** Is it switched on? False whenever it is absent. */
-  enabled: boolean;
-  /** Last persisted probe status, or null. */
-  status: string | null;
-  /** Tool count recorded in the config, 0 when absent. */
-  toolCount: number;
-  lastError: string | null;
-  /** Plain-English problem, or null when present and enabled. */
-  whyProblem: string | null;
-  /** What this section does and does NOT claim. */
-  note: string;
-};
-
-export type TvControlSection = {
-  available: boolean;
-  source: string;
-  info: TvControlInfo;
-};
-
 export type ConciergeDiagOverview = {
   scheduledTasks: DiagSection<ScheduledTaskHealth>;
   mcp: DiagSection<McpServerHealth>;
@@ -301,7 +279,6 @@ export type ConciergeDiagOverview = {
   platform: PlatformSection;
   voice: VoiceSection;
   agentInstalls: DiagSection<AgentInstallHealth>;
-  tvControl: TvControlSection;
   recentErrors: RecentErrorsSection;
 };
 
@@ -784,21 +761,6 @@ function inspectAgentInstall(prefix: string, agentId: string): AgentInstallHealt
 }
 
 // ---------------------------------------------------------------------------
-// TVControl
-// ---------------------------------------------------------------------------
-
-/** Catalog id of the TVControl connector (`src/renderer/mcp-catalog`). */
-const TVCONTROL_LIBRARY_ENTRY_ID = 'com.ferroxlabs/tvcontrol';
-
-/**
- * The one claim this section is careful NOT to make. Nothing here opens a
- * socket, so "present and enabled" is a statement about a config file, not
- * about a reachable chart.
- */
-const TVCONTROL_NOTE =
-  'This reports only what the settings file records about the TVControl connector. This diagnostics tool cannot connect to TVControl or to TradingView, so "present and enabled" is not proof that a chart is reachable right now.';
-
-// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
@@ -1268,72 +1230,6 @@ export const createConciergeDiagServer = (deps: ConciergeDiagDeps = {}) => {
     return { available: true, source: 'agent install receipts', items };
   };
 
-  /** TVControl connector presence/enablement, read from `mcp.config`. */
-  const readTvControl = (): TvControlSection => {
-    const absent: TvControlInfo = {
-      present: false,
-      enabled: false,
-      status: null,
-      toolCount: 0,
-      lastError: null,
-      whyProblem: null,
-      note: TVCONTROL_NOTE,
-    };
-    const config = readConfigJson(configPath);
-    if (!config) {
-      return {
-        available: false,
-        source: configPath ? `config unavailable: ${scrubHome(configPath)}` : 'config path not set',
-        info: absent,
-      };
-    }
-    const servers = config['mcp.config'];
-    if (!Array.isArray(servers)) {
-      return { available: false, source: 'config has no mcp.config array', info: absent };
-    }
-    // Matched on `libraryEntryId` ONLY — the canonical catalogue slug the
-    // installer stamps. The display name is user-editable, so matching it would
-    // let a renamed connector read as absent and an unrelated one read as
-    // present.
-    const raw = servers.find(
-      (entry) => (entry as Record<string, unknown> | null)?.['libraryEntryId'] === TVCONTROL_LIBRARY_ENTRY_ID
-    ) as Record<string, unknown> | undefined;
-    if (!raw) {
-      return {
-        available: true,
-        source: 'mcp.config',
-        info: {
-          ...absent,
-          whyProblem:
-            'The TVControl connector is not installed, so nothing here can read or drive a TradingView chart. Install it from Settings, MCP Library.',
-        },
-      };
-    }
-    const enabled = raw.enabled === true;
-    const toolCount = Array.isArray(raw.tools) ? raw.tools.length : 0;
-    const lastError = asNullableString(raw.lastError);
-    const whyProblem = !enabled
-      ? 'The TVControl connector is installed but switched off, so its tools are not offered to the agent. Turn it on in Settings, MCP.'
-      : lastError
-        ? `The TVControl connector is on, but its last connection attempt failed: ${lastError}.`
-        : toolCount === 0
-          ? 'The TVControl connector is on but exposes no tools, which usually means it never connected. Check that TradingView Desktop is running, then re-test the connector in Settings, MCP.'
-          : null;
-    return {
-      available: true,
-      source: 'mcp.config',
-      info: {
-        present: true,
-        enabled,
-        status: asNullableString(raw.status),
-        toolCount,
-        lastError,
-        whyProblem,
-        note: TVCONTROL_NOTE,
-      },
-    };
-  };
-
   return {
     name: 'wayland_concierge_diag',
 
@@ -1348,7 +1244,6 @@ export const createConciergeDiagServer = (deps: ConciergeDiagDeps = {}) => {
         platform: readPlatform(),
         voice: readVoice(),
         agentInstalls: readAgentInstalls(),
-        tvControl: readTvControl(),
         recentErrors: readRecentErrors(),
       });
     },
@@ -1386,11 +1281,6 @@ export const createConciergeDiagServer = (deps: ConciergeDiagDeps = {}) => {
     /** Managed agent installs only: receipt intact, orphaned, or pointing at nothing. */
     agentInstalls(): DiagSection<AgentInstallHealth> {
       return sanitize(readAgentInstalls());
-    },
-
-    /** TVControl connector only: present and enabled, per the settings file. */
-    tvControl(): TvControlSection {
-      return sanitize(readTvControl());
     },
 
     /** Recent redacted error lines from the log directory. */

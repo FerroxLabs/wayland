@@ -27,9 +27,7 @@
  * module exists at all.
  *
  * So this module is the mechanism for a routine that genuinely has no other
- * way, and today exactly ONE shipped routine declares anything: `weekday-morning-report` names
- * `com.ferroxlabs/tvcontrol`, because a brief read off a live chart has no other
- * data route. Note the id is the catalog entry NAME (with a slash), not the
+ * way, and today NO shipped routine declares anything. Note the id is the catalog entry NAME (with a slash), not the
  * entry FILENAME - they differ, the match is an unnormalised set lookup, and
  * getting it wrong grants nothing while looking correct. Every path through it
  * returns `[]` for the corpus as it stands, which is the same fail-closed
@@ -86,7 +84,7 @@ export const ROUTINE_CONNECTOR_CAP = 4;
 
 /**
  * A declarable connector identity: the MCP Library entry name, e.g.
- * `com.ferroxlabs/tvcontrol`. Bounded and printable so a malformed definition
+ * `com.ferroxlabs/<name>`. Bounded and printable so a malformed definition
  * cannot smuggle control characters into a log line or a comparison.
  */
 export function isDeclarableConnectorId(value: unknown): value is string {

@@ -9,16 +9,14 @@
  * the absolute user skills directory, so the model can find scripts it is told to run.
  *
  * ANCHORED DELIBERATELY. The original was `content.replace(/skills\//g, dir + '/')`,
- * duplicated at both copy sites. Every preset except one writes `skills/<name>/...`
+ * duplicated at both copy sites. Almost every preset writes `skills/<name>/...`
  * at the start of a path, so the unanchored form looked correct for years.
  *
- * `smart-trader.md` is the exception: its three occurrences sit INSIDE
- * a workspace-relative `<dir>/skills/market-open-report` path that must stay
- * relative. The unanchored rewrite spliced an absolute path into the middle of it and
- * seeded `cd <dir>//Users/<user>/.wayland-config/skills/market-open-report` —
- * a `cd` that can never succeed. The same rule file then instructs the model to treat
- * a failed `cd` as "the skill is not enabled", so Smart Trader's flagship opener
- * confidently reported the morning report skill as missing.
+ * A rule file can carry a workspace-relative `<dir>/skills/<name>` path that must
+ * stay relative. The unanchored rewrite spliced an absolute path into the middle of
+ * it and seeded `cd <dir>//Users/<user>/.wayland-config/skills/<name>` - a `cd`
+ * that can never succeed, which the rule file then reads as "the skill is not
+ * enabled", so the assistant confidently reported its own skill as missing.
  *
  * The lead character is preserved so a rewrite still fires at a line start and after
  * the delimiters the presets actually use (backtick, quote, space, open paren), while

@@ -40,7 +40,7 @@ const { WaylandMcpAgent } = await import('@process/services/mcpServices/agents/W
 
 const stdioServer = {
   id: 'mcp_tv',
-  name: 'tvcontrol',
+  name: 'sample-connector',
   enabled: true,
   createdAt: 1,
   updatedAt: 1,
@@ -60,7 +60,7 @@ describe('WaylandMcpAgent does not mutate the config it is publishing', () => {
   it('does not write mcp.config on remove', async () => {
     // Already true before this change; asserted so the pair cannot drift apart.
     updateMcpConfig.mockClear();
-    const result = await new WaylandMcpAgent().removeMcpServer('tvcontrol');
+    const result = await new WaylandMcpAgent().removeMcpServer('sample-connector');
 
     expect(result.success).toBe(true);
     expect(updateMcpConfig).not.toHaveBeenCalled();

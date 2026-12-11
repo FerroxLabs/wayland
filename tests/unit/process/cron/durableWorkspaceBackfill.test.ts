@@ -89,7 +89,7 @@ function armedJob(over: Partial<CronJob> = {}): CronJob {
         backend: 'fuigo' as CronJob['metadata']['agentType'],
         name: 'Morning Brief',
         mode: 'bypassPermissions',
-        configOptions: { kind: 'routine', routineId: 'weekday-morning-report', artifactSeries: 'market' },
+        configOptions: { kind: 'routine', routineId: 'weekly-competitor-watch', artifactSeries: 'market' },
       },
     },
     state: { runCount: 0, retryCount: 0, maxRetries: 3 },

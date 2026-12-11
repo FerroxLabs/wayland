@@ -10,7 +10,7 @@ import { logoTreatment } from '../connectorBrand';
 import styles from './ConnectorLogo.module.css';
 
 type Props = {
-  /** Catalog entry id (`com.ferroxlabs/tvcontrol`), used to resolve its brand. */
+  /** Catalog entry id (`com.ferroxlabs/<name>`), used to resolve its brand. */
   entryId: string;
   /** Bundler-resolved icon URL. */
   iconUrl?: string;

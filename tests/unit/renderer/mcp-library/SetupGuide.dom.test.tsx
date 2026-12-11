@@ -59,13 +59,11 @@ test('calls onEnvChange when user types in input', () => {
   expect(captured).toEqual({ name: 'API_KEY', value: 'sk_test' });
 });
 
-test('loads the shipped TVControl guide through the real catalog parser', async () => {
+test('loads a shipped guide through the real catalog parser', async () => {
   const { renderHook } = await import('@testing-library/react');
   const { useMcpLibrary } = await import('@renderer/pages/settings/McpLibrary/hooks/useMcpLibrary');
   const { result } = renderHook(() => useMcpLibrary());
-  const shipped = result.current.getGuide('com.ferroxlabs/tvcontrol');
-  expect(shipped.guideVersion).toBe('1.0.1');
-  const launch = shipped.steps.find((step) => step.id === 'enable-control');
-  expect(launch?.body).toContain('Get-AppxPackage');
-  expect(launch?.body).not.toContain('launch_tv_debug.bat');
+  const shipped = result.current.getGuide('ai.fal/fal-mcp');
+  expect(shipped.guideVersion).toBe('1.0.0');
+  expect(shipped.steps.find((step) => step.id === 'install')?.autoCompletedByInstall).toBe(true);
 });

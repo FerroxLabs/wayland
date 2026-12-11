@@ -112,7 +112,7 @@ describe('useMcpOperations publication evidence', () => {
    */
   const server = {
     id: 'mcp_1',
-    name: 'tvcontrol',
+    name: 'sample-connector',
     enabled: true,
     createdAt: 1,
     updatedAt: 1,
@@ -155,7 +155,7 @@ describe('useMcpOperations publication evidence', () => {
 
     const { result } = renderHook(() => useMcpOperations([server], message as never));
     await act(async () => {
-      await expect(result.current.removeMcpFromAgents('tvcontrol', undefined, 'stdio')).resolves.toBeDefined();
+      await expect(result.current.removeMcpFromAgents('sample-connector', undefined, 'stdio')).resolves.toBeDefined();
     });
   });
 

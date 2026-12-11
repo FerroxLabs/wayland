@@ -63,7 +63,7 @@ export type RoutineDef = {
   prefetch?: string;
   inputs?: Record<string, string>;
   /**
-   * MCP Library entry names (`com.ferroxlabs/tvcontrol`) this routine's
+   * MCP Library entry names (`com.ferroxlabs/<name>`) this routine's
    * unattended runs may use. ABSENT means none, which is the default and the
    * fail-closed posture: a scheduled run inherits no connector. See
    * `routineConnectors.ts` for the grant rule and for why the grant is
@@ -143,7 +143,6 @@ async function loadWorkflowNames(dir: string): Promise<Set<string>> {
  * The `artifacts/<series>/` folder this routine's runs publish into.
  *
  * Taken from the routine's OWN declared artifact paths rather than invented:
- * `weekday-morning-report` writes `artifacts/market/` and
  * `weekly-competitor-watch` reads `artifacts/marketing/last-competitor-scan.md`,
  * and those prompts are baked at seed time, so the series the run publishes
  * into has to be the one the prompt already names or the routine reads a folder

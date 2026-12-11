@@ -8,7 +8,7 @@
  * The banner, verbatim:
  *
  *   "MCP configuration removal partially failed: claude:Claude Code:
- *    user/com.ferroxlabs-tvcontrol: failed: Command timed out after 5000ms,
+ *    user/com.example-sample-connector: failed: Command timed out after 5000ms,
  *    qwen:Qwen Code: user: Comma... Server not found in project settings"
  *
  * Three separate lies in one sentence:
@@ -50,8 +50,8 @@ beforeEach(() => {
 
 describe('a removal that fails because the thing was already gone is a SUCCESS', () => {
   it('Claude Code: absent in every scope', async () => {
-    execFileSpy.mockRejectedValue(exitRejection('No MCP server named "com-ferroxlabs-tvcontrol" in user scope'));
-    const result = await new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    execFileSpy.mockRejectedValue(exitRejection('No MCP server named "com-example-sample-connector" in user scope'));
+    const result = await new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('already-absent');
     expect(result.error).toBeUndefined();
@@ -59,24 +59,24 @@ describe('a removal that fails because the thing was already gone is a SUCCESS',
 
   it('Qwen Code: "Server not found in project settings" is not a failure', async () => {
     execFileSpy.mockResolvedValue({
-      stdout: 'Server "com-ferroxlabs-tvcontrol" not found in user settings',
+      stdout: 'Server "com-example-sample-connector" not found in user settings',
       stderr: '',
     });
-    const result = await new QwenMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new QwenMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('already-absent');
   });
 
   it('Gemini CLI: absent in both scopes', async () => {
     execFileSpy.mockResolvedValue({ stdout: 'Server not found in user scope', stderr: '' });
-    const result = await new GeminiMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new GeminiMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('already-absent');
   });
 
   it('Codex CLI: absent', async () => {
-    execFileSpy.mockRejectedValue(exitRejection('No such server: com-ferroxlabs-tvcontrol'));
-    const result = await new CodexMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    execFileSpy.mockRejectedValue(exitRejection('No such server: com-example-sample-connector'));
+    const result = await new CodexMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('already-absent');
   });
@@ -92,10 +92,10 @@ describe('the CLIs are matched on what they actually print', () => {
   it('Claude prints "Removed" with a CAPITAL R, and that is a removal', async () => {
     // Verbatim: `Removed MCP server w4a-out from user config`
     execFileSpy.mockResolvedValue({
-      stdout: 'Removed MCP server com-ferroxlabs-tvcontrol from user config',
+      stdout: 'Removed MCP server com-example-sample-connector from user config',
       stderr: '',
     });
-    const result = await new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     // Before the fix this reported `already-absent` for an entry it had just
     // deleted - the file changed and the report said nothing had been there.
@@ -104,8 +104,8 @@ describe('the CLIs are matched on what they actually print', () => {
 
   it('Codex prints "No MCP server named ... found." and EXITS ZERO when it is absent', async () => {
     // Verbatim: `No MCP server named 'w4a-not-there' found.` with rc=0.
-    execFileSpy.mockResolvedValue({ stdout: "No MCP server named 'com-ferroxlabs-tvcontrol' found.", stderr: '' });
-    const result = await new CodexMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    execFileSpy.mockResolvedValue({ stdout: "No MCP server named 'com-example-sample-connector' found.", stderr: '' });
+    const result = await new CodexMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     // Before the fix the phrase matched none of the absence patterns, so the
     // exit code was taken at face value and a no-op was reported as `applied`.
@@ -114,14 +114,14 @@ describe('the CLIs are matched on what they actually print', () => {
 
   it('Qwen and Gemini print lowercase "removed from user settings"', async () => {
     execFileSpy.mockResolvedValue({
-      stdout: 'Server "com-ferroxlabs-tvcontrol" removed from user settings.',
+      stdout: 'Server "com-example-sample-connector" removed from user settings.',
       stderr: '',
     });
-    await expect(new QwenMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')).resolves.toMatchObject({
+    await expect(new QwenMcpAgent().removeMcpServer('com-example-sample-connector')).resolves.toMatchObject({
       success: true,
       outcome: 'applied',
     });
-    await expect(new GeminiMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol')).resolves.toMatchObject({
+    await expect(new GeminiMcpAgent().removeMcpServer('com-example-sample-connector')).resolves.toMatchObject({
       success: true,
       outcome: 'applied',
     });
@@ -131,7 +131,7 @@ describe('the CLIs are matched on what they actually print', () => {
 describe('a timeout is an UNKNOWN, and is worded as one', () => {
   it('Claude Code reports timed-out, not failed, and says what to do', async () => {
     execFileSpy.mockRejectedValue(timeoutRejection(MCP_AGENT_CLI_TIMEOUT_MS));
-    const result = await new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector');
 
     expect(result.success).toBe(false);
     expect(result.outcome).toBe('timed-out');
@@ -145,11 +145,12 @@ describe('a timeout is an UNKNOWN, and is worded as one', () => {
 
   it("the user's exact mixed case: one scope timed out, one said absent -> RETRYABLE, not failed", async () => {
     // user scope: killed mid-flight. project scope: it was never there.
-    execFileSpy
-      .mockRejectedValueOnce(timeoutRejection(MCP_AGENT_CLI_TIMEOUT_MS))
-      .mockResolvedValueOnce({ stdout: 'Server "com-ferroxlabs-tvcontrol" not found in project settings', stderr: '' });
+    execFileSpy.mockRejectedValueOnce(timeoutRejection(MCP_AGENT_CLI_TIMEOUT_MS)).mockResolvedValueOnce({
+      stdout: 'Server "com-example-sample-connector" not found in project settings',
+      stderr: '',
+    });
 
-    const result = await new QwenMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new QwenMcpAgent().removeMcpServer('com-example-sample-connector');
 
     // Previously: success:false with
     //   "user: Command timed out after 5000ms; project: Server not found in project settings"
@@ -162,17 +163,17 @@ describe('a timeout is an UNKNOWN, and is worded as one', () => {
 
   it('a removal proven in one scope wins over an unknown in another', async () => {
     execFileSpy
-      .mockResolvedValueOnce({ stdout: 'Server "com-ferroxlabs-tvcontrol" removed from user settings', stderr: '' })
+      .mockResolvedValueOnce({ stdout: 'Server "com-example-sample-connector" removed from user settings', stderr: '' })
       .mockRejectedValueOnce(timeoutRejection(MCP_AGENT_CLI_TIMEOUT_MS));
 
-    const result = await new QwenMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new QwenMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(true);
     expect(result.outcome).toBe('applied');
   });
 
   it('a real CLI error is still a failure, and still says what the CLI said', async () => {
     execFileSpy.mockRejectedValue(exitRejection('EACCES: permission denied, open /Users/x/.claude.json'));
-    const result = await new ClaudeMcpAgent().removeMcpServer('com-ferroxlabs-tvcontrol');
+    const result = await new ClaudeMcpAgent().removeMcpServer('com-example-sample-connector');
     expect(result.success).toBe(false);
     expect(result.outcome).toBe('failed');
     expect(result.error).toContain('permission denied');
@@ -182,10 +183,10 @@ describe('a timeout is an UNKNOWN, and is worded as one', () => {
 describe('publication reports the same three states', () => {
   const server = {
     id: 'mcp-tv',
-    name: 'com-ferroxlabs-tvcontrol',
+    name: 'com-example-sample-connector',
     enabled: true,
     status: 'disconnected' as const,
-    transport: { type: 'stdio' as const, command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol@2.3.1'] },
+    transport: { type: 'stdio' as const, command: 'bunx', args: ['--bun', '@example/sample-connector@2.3.1'] },
     createdAt: 1,
     updatedAt: 2,
   };

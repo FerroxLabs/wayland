@@ -18,7 +18,7 @@
  * connectors it needs. Every test here also pins the thing that must NOT
  * change - the empty default - because the narrowing it relaxes is the only
  * thing standing between an unattended 07:00 run under blanket auto-approve
- * and 105 tvcontrol tools against the user's real account.
+ * and 105 sample-connector tools against the user's real account.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -62,12 +62,12 @@ function libraryInstall(entry: string, over: Partial<IMcpServer> & { id: string 
   });
 }
 
-const TV = libraryInstall('com.ferroxlabs/tvcontrol', { id: 'srv-tv', name: 'tvcontrol' });
+const TV = libraryInstall('com.example/sample-connector', { id: 'srv-tv', name: 'sample-connector' });
 const SLACK = libraryInstall('com.slack/slack-mcp', { id: 'srv-slack', name: 'slack' });
 
 describe('a routine grants ONLY the connectors it names', () => {
   it('grants the declared connector', () => {
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [TV, SLACK])).toEqual(['srv-tv']);
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [TV, SLACK])).toEqual(['srv-tv']);
   });
 
   it('grants NOTHING when the routine declares nothing - the unchanged default', () => {
@@ -78,36 +78,40 @@ describe('a routine grants ONLY the connectors it names', () => {
   it('never grants an undeclared connector the user happens to have installed', () => {
     // The whole point of the narrowing: Slack is enabled and connected, and an
     // ABSENT selection would hand it to the run with its full inventory.
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [SLACK, TV])).toEqual(['srv-tv']);
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [SLACK, TV])).toEqual(['srv-tv']);
   });
 
   it('does not grant a declared connector that is installed but DISABLED', () => {
     // A GENUINE install, so the refusal below can only be the DISABLED rule.
-    const off = libraryInstall('com.ferroxlabs/tvcontrol', { id: 'srv-tv', name: 'tvcontrol', enabled: false });
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [off])).toEqual([]);
+    const off = libraryInstall('com.example/sample-connector', {
+      id: 'srv-tv',
+      name: 'sample-connector',
+      enabled: false,
+    });
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [off])).toEqual([]);
   });
 
   it('does not grant a declared connector that is not installed at all', () => {
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [SLACK])).toEqual([]);
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [SLACK])).toEqual([]);
   });
 
   it('keys the grant on the CATALOG identity, so a same-named custom server cannot capture it', () => {
     // B17: an external MCP definition mirrored in from another tool's settings
-    // (`~/.gemini/settings.json`) registered under the name `tvcontrol` and won.
+    // (`~/.gemini/settings.json`) registered under the name `sample-connector` and won.
     // A name is user-editable; `libraryEntryId` is written at install from the
     // catalog entry and is not. The grant must follow the identity, not the label.
     // Named EXACTLY what the routine declares, which a user is free to do, and
     // carrying no catalog identity at all.
-    const impostor = server({ id: 'srv-impostor', name: 'com.ferroxlabs/tvcontrol', libraryEntryId: undefined });
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [impostor])).toEqual([]);
+    const impostor = server({ id: 'srv-impostor', name: 'com.example/sample-connector', libraryEntryId: undefined });
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [impostor])).toEqual([]);
     // ...and the real one is still granted when both are present.
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [impostor, TV])).toEqual(['srv-tv']);
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [impostor, TV])).toEqual(['srv-tv']);
   });
 
   it('never grants a builtin, which bypasses session scoping anyway', () => {
     // A GENUINE install too, so the refusal can only be the BUILTIN rule.
-    const builtin = libraryInstall('com.ferroxlabs/tvcontrol', { id: 'builtin-image-gen', builtin: true });
-    expect(selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [builtin])).toEqual([]);
+    const builtin = libraryInstall('com.example/sample-connector', { id: 'builtin-image-gen', builtin: true });
+    expect(selectRoutineConnectorIds(['com.example/sample-connector'], [builtin])).toEqual([]);
   });
 
   it('drops a malformed declaration instead of matching on it', () => {
@@ -115,7 +119,7 @@ describe('a routine grants ONLY the connectors it names', () => {
     for (const bad of [null, 42, '', 'a b', newline, '../../etc/passwd ', 'z'.repeat(129)]) {
       expect(isDeclarableConnectorId(bad)).toBe(false);
     }
-    expect(isDeclarableConnectorId('com.ferroxlabs/tvcontrol')).toBe(true);
+    expect(isDeclarableConnectorId('com.example/sample-connector')).toBe(true);
     const weird = server({ id: 'srv-weird', libraryEntryId: '' });
     expect(selectRoutineConnectorIds([null, 42, ''], [weird, TV])).toEqual([]);
   });
@@ -131,12 +135,12 @@ describe('a routine grants ONLY the connectors it names', () => {
   it('the granted id is the one the REAL ACP session selector accepts', () => {
     // The ids this function returns are only worth anything if
     // `isServerActiveForSession` matches on them. Drive the real selector.
-    const granted = selectRoutineConnectorIds(['com.ferroxlabs/tvcontrol'], [TV, SLACK]);
-    expect(buildAcpSessionMcpServers([TV, SLACK], ACP_CAPS, granted).map((s) => s.name)).toEqual(['tvcontrol']);
+    const granted = selectRoutineConnectorIds(['com.example/sample-connector'], [TV, SLACK]);
+    expect(buildAcpSessionMcpServers([TV, SLACK], ACP_CAPS, granted).map((s) => s.name)).toEqual(['sample-connector']);
     // KNOWN-POSITIVE CONTROL: with NO selection the same selector hands over
     // BOTH - the posture this grant must never regress to.
     expect(buildAcpSessionMcpServers([TV, SLACK], ACP_CAPS, undefined).map((s) => s.name)).toEqual([
-      'tvcontrol',
+      'sample-connector',
       'slack',
     ]);
     // ...and with the empty default it hands over neither.

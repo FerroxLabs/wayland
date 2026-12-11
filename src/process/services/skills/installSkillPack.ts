@@ -408,7 +408,7 @@ export async function extractPack(
   let expanded = 0;
   for (const entry of entries) {
     // Strip a single wrapping directory so both `pack.zip/SKILL.md` and
-    // `pack.zip/tide-morning-brief/SKILL.md` install the same way. Anything
+    // `pack.zip/<name>/SKILL.md` install the same way. Anything
     // deeper keeps its shape.
     // A ZIP may legitimately use `\` as its separator. On macOS that becomes a
     // literal backslash in a FILENAME rather than a directory, so normalise it
@@ -652,7 +652,7 @@ export async function runInstallSkillChain(
         ' They only run when you ask for something that needs them, and you are asked before each one.'
       : '';
     return enabled
-      ? `Installed "${content.name}" and switched it on for Smart Trader.${disclosure}`
+      ? `Installed "${content.name}" and switched it on.${disclosure}`
       : `Installed "${content.name}" - switch it on under Assistants to use it.${disclosure}`;
   } finally {
     await deps.cleanup(staging);

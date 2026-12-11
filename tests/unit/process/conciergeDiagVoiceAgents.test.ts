@@ -5,8 +5,8 @@
  */
 
 /**
- * The three sections the concierge diagnostics tool grew so Concierge can
- * answer "does my system work?" about voice, agent installs, and TVControl.
+ * The sections the concierge diagnostics tool grew so Concierge can
+ * answer "does my system work?" about voice and agent installs.
  *
  * Every case here is driven against REAL files in a temp dir rather than a
  * mocked filesystem, because the whole value of these sections is that they
@@ -26,7 +26,6 @@ import { resolveLocalTtsProvider } from '@/common/types/ttsTypes';
 import { RECEIPT_FILENAME } from '@process/services/agentInstaller/installManifest';
 
 const FAKE_SECRET = 'sk-ant-api03-ABCDEF0123456789abcdef0123456789DEADBEEF1234';
-const TVCONTROL_ID = 'com.ferroxlabs/tvcontrol';
 
 /** Encode a config object the way initStorage's JsonFileBuilder writes it. */
 function encodeConfig(data: unknown): string {
@@ -390,126 +389,26 @@ describe('conciergeDiag agentInstalls section', () => {
 });
 
 // ---------------------------------------------------------------------------
-// tvControl
-// ---------------------------------------------------------------------------
-
-describe('conciergeDiag tvControl section', () => {
-  it('reports the connector as present and enabled', () => {
-    const configPath = writeMcpConfig([
-      { name: 'TVControl', libraryEntryId: TVCONTROL_ID, enabled: true, status: 'connected', tools: [{}, {}, {}] },
-    ]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.available).toBe(true);
-    expect(section.info).toMatchObject({
-      present: true,
-      enabled: true,
-      status: 'connected',
-      toolCount: 3,
-      whyProblem: null,
-    });
-  });
-
-  it('reports the connector as absent when nothing carries its library id', () => {
-    const configPath = writeMcpConfig([{ name: 'Something Else', libraryEntryId: 'com.acme/other', enabled: true }]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.available).toBe(true);
-    expect(section.info.present).toBe(false);
-    expect(section.info.whyProblem).toContain('not installed');
-  });
-
-  it('matches on libraryEntryId, not on the user-editable display name', () => {
-    const configPath = writeMcpConfig([
-      { name: 'my renamed chart tool', libraryEntryId: TVCONTROL_ID, enabled: true, tools: [{}] },
-      { name: 'com.ferroxlabs/tvcontrol', libraryEntryId: 'com.acme/impostor', enabled: true, tools: [{}] },
-    ]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.info.present).toBe(true);
-    expect(section.info.enabled).toBe(true);
-  });
-
-  it('explains a connector that is installed but switched off', () => {
-    const configPath = writeMcpConfig([{ name: 'TVControl', libraryEntryId: TVCONTROL_ID, enabled: false }]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.info).toMatchObject({ present: true, enabled: false });
-    expect(section.info.whyProblem).toContain('switched off');
-  });
-
-  it('explains a connector that is on but exposes no tools', () => {
-    const configPath = writeMcpConfig([{ name: 'TVControl', libraryEntryId: TVCONTROL_ID, enabled: true, tools: [] }]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.info.whyProblem).toContain('exposes no tools');
-  });
-
-  it('never implies it connected to TVControl or TradingView', () => {
-    const configPath = writeMcpConfig([
-      { name: 'TVControl', libraryEntryId: TVCONTROL_ID, enabled: true, tools: [{}] },
-    ]);
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.info.note).toContain('cannot connect');
-    expect(section.info.note).toContain('not proof');
-  });
-
-  it('degrades to available:false when the config env var is not injected', () => {
-    const section = createConciergeDiagServer({}).tvControl();
-
-    expect(section.available).toBe(false);
-    expect(section.source).toBe('config path not set');
-    expect(section.info.present).toBe(false);
-  });
-
-  it('degrades to available:false when the injected config path does not exist', () => {
-    const section = createConciergeDiagServer({ configPath: tmp('missing-config.txt') }).tvControl();
-
-    expect(section.available).toBe(false);
-    expect(section.source).toContain('config unavailable');
-    expect(section.info.present).toBe(false);
-  });
-
-  it('degrades to available:false when the config has no mcp.config array', () => {
-    const configPath = writeFile(tmp('config', 'wayland-config.txt'), encodeConfig({ 'something.else': 1 }));
-
-    const section = createConciergeDiagServer({ configPath }).tvControl();
-
-    expect(section.available).toBe(false);
-    expect(section.source).toBe('config has no mcp.config array');
-  });
-});
-
-// ---------------------------------------------------------------------------
 // sanitization — every new string still goes through the choke point
 // ---------------------------------------------------------------------------
 
 describe('conciergeDiag new sections are sanitized', () => {
-  it('masks a secret carried in the TVControl lastError', () => {
+  it('masks a secret carried in an MCP server lastError', () => {
     const configPath = writeMcpConfig([
       {
-        name: 'TVControl',
-        libraryEntryId: TVCONTROL_ID,
+        name: 'Sample',
+        libraryEntryId: 'com.example/sample',
         enabled: true,
         tools: [{}],
         lastError: `auth failed with ${FAKE_SECRET}`,
       },
     ]);
 
-    const section = createConciergeDiagServer({ configPath }).tvControl();
+    const section = createConciergeDiagServer({ configPath }).mcpHealth();
     const serialized = JSON.stringify(section);
 
     expect(serialized).not.toContain(FAKE_SECRET);
-    expect(section.info.lastError).toContain('••••');
-    // It also reaches the derived plain-English sentence, which quotes it.
-    expect(section.info.whyProblem).not.toContain(FAKE_SECRET);
+    expect(section.items[0].lastError).toContain('••••');
   });
 
   it('scrubs an OS username out of a missing launch-target path', () => {
@@ -553,34 +452,26 @@ describe('conciergeDiag new sections are sanitized', () => {
 // ---------------------------------------------------------------------------
 
 describe('conciergeDiag overview', () => {
-  it('carries all three new sections', () => {
+  it('carries the voice and agent-install sections', () => {
     const modelsDir = tmp('voice-models');
     seedVoiceModel(modelsDir);
     const root = tmp('agents');
     seedHealthyAgent(root, 'kimi');
-    const configPath = writeMcpConfig([
-      { name: 'TVControl', libraryEntryId: TVCONTROL_ID, enabled: true, tools: [{}] },
-    ]);
-
     const overview = createConciergeDiagServer({
       voiceModelsDir: modelsDir,
       agentInstallRoot: root,
-      configPath,
     }).overview();
 
     expect(overview.voice.stt.bundledModelPresent).toBe(true);
     expect(overview.agentInstalls.items.map((i) => i.status)).toEqual(['ok']);
-    expect(overview.tvControl.info.present).toBe(true);
   });
 
-  it('still returns all three sections, degraded, when nothing is injected', () => {
+  it('still returns the sections, degraded, when nothing is injected', () => {
     const overview = createConciergeDiagServer({}).overview();
 
     expect(overview.voice.available).toBe(false);
     expect(overview.agentInstalls.available).toBe(false);
-    expect(overview.tvControl.available).toBe(false);
     // Degrading is not throwing: the shapes are still there for the model.
     expect(overview.agentInstalls.items).toEqual([]);
-    expect(overview.tvControl.info.note).toContain('cannot connect');
   });
 });

@@ -81,6 +81,7 @@ import {
 } from '@process/services/cron/BuiltinRoutinesSeeder';
 import {
   PROMPT_BACKUP_KEY,
+  RETIRED_ROUTINE_INPUT_KEYS,
   isSeederGeneratedPrompt,
   migrateSeededRoutines,
 } from '@process/services/cron/routineDefinitionMigration';
@@ -216,52 +217,17 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
     expect(jobs[0].target.payload.text).not.toContain('outbox');
   });
 
-  it('repoints the morning report off a watchlist path that has never existed on any machine', async () => {
-    // `~/wayland/market/watchlist.csv` was never written by anything. Step 2
-    // exported it as MARKET_OPEN_REPORT_LIST, which OVERRODE the watchlist the
-    // scanner actually ships with - turning a run that would have worked into
-    // an ENOENT stack trace. The 2026-08-20 routine migration repointed four
-    // other routines' `~/wayland/...` inputs and missed this one.
-    const def = routine('weekday-morning-report');
-    const jobs = [
-      legacyJob({
-        id: 'cron_4d3c2198',
-        routineId: 'weekday-morning-report',
-        workflow: def.workflow,
-        // The values shipped before this change, verbatim.
-        inputs: {
-          watchlist_path: '~/wayland/market/watchlist.csv',
-          positions_path: '~/wayland/market/positions.csv',
-          output_dir: 'artifacts/market/',
-        },
-      }),
-    ];
-    // THE BROKEN STATE, asserted first so the move below is real.
-    expect(jobs[0].target.payload.text).toContain('~/wayland/market/watchlist.csv');
-
-    const service = makeService(jobs);
-    const migrated = await migrateSeededRoutines(service, ROUTINES);
-
-    expect(migrated.map((m) => m.routineId)).toContain('weekday-morning-report');
-    expect(jobs[0].target.payload.text).not.toContain('~/wayland/market/');
-    expect(jobs[0].target.payload.text).not.toContain('watchlist_path');
-    expect(jobs[0].target.payload.text).not.toContain('positions_path');
-    // The one input that survives still names the series the run publishes into.
-    expect(jobs[0].target.payload.text).toContain('- output_dir: artifacts/market/');
-    // ...and the original is recoverable from the job itself.
-    expect(jobs[0].metadata.agentConfig!.configOptions![PROMPT_BACKUP_KEY]).toContain('~/wayland/market/');
-  });
-
   it('still recognises a prompt carrying the RETIRED output-directory sentence', async () => {
-    // This is the exact prompt shape on Sean's machine: seeded by the shipped
-    // build, so it carries the "read WAYLAND_OUTPUT_DIR" sentence AND the two
-    // retired inputs. Retire that sentence out of ROUTINE_GENERATED_SENTENCES
+    // This is the exact prompt shape of an install seeded by an earlier build, so
+    // it carries the "read WAYLAND_OUTPUT_DIR" sentence. Retire that sentence out of ROUTINE_GENERATED_SENTENCES
     // and this prompt stops parsing as seeder output, so the migration refuses
     // to touch the one row it exists to repair - silently, on every boot.
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const shipped = [
       `Run the "${def.workflow}" workflow now as a scheduled, unattended routine.`,
-      'Inputs:\n- watchlist_path: ~/wayland/market/watchlist.csv\n- positions_path: ~/wayland/market/positions.csv\n- output_dir: artifacts/market/',
+      `Inputs:\n${Object.entries(def.inputs!)
+        .map(([k, v]) => `- ${k}: ${v}`)
+        .join('\n')}`,
       LEGACY_ROUTINE_OUTPUT_DIR_SENTENCE,
       ROUTINE_NO_ATTACHMENT_SENTENCE,
     ].join('\n');
@@ -283,7 +249,7 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
     expect(jobs[0].target.payload.text).not.toContain(LEGACY_ROUTINE_OUTPUT_DIR_SENTENCE);
   });
 
-  it('the morning report names no ~/wayland/... path, and the remaining ones may only shrink', () => {
+  it('the shipped routines name few ~/wayland/... paths, and the count may only shrink', () => {
     const offenders: string[] = [];
     for (const def of ROUTINES) {
       for (const [key, value] of Object.entries(def.inputs ?? {})) {
@@ -291,22 +257,17 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
       }
     }
 
-    // The one routine that was executed end to end and PROVEN broken by it.
-    expect(offenders.filter((o) => o.startsWith('weekday-morning-report.'))).toEqual([]);
-
-    // A RATCHET, not a clean bill of health. Nine other routines still read
-    // `~/wayland/...` inputs that nothing has ever written; only this one was
-    // verified, and shipping an unproven repoint of nine more is worse than
-    // shipping one proven repoint. The count may fall, never rise.
+    // A RATCHET, not a clean bill of health: routines still read `~/wayland/...`
+    // inputs that nothing has ever written. The count may fall, never rise.
     expect(offenders.length).toBeLessThanOrEqual(18);
 
     // Floor + KNOWN-POSITIVE CONTROL: the corpus is real and the predicate bites.
     expect(ROUTINES.length).toBeGreaterThanOrEqual(10);
-    expect(['~/wayland/market/watchlist.csv'].filter((v) => v.startsWith('~/wayland/'))).toHaveLength(1);
+    expect(['~/wayland/marketing/competitors.yaml'].filter((v) => v.startsWith('~/wayland/'))).toHaveLength(1);
   });
 
   it('gives the prompt the write destination it never named, so the run stages something', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const jobs = [legacyJob({ id: 'cron_1', routineId: def.id, workflow: def.workflow, inputs: def.inputs! })];
 
     expect(jobs[0].target.payload.text).not.toContain('WAYLAND_OUTPUT_DIR');
@@ -317,18 +278,18 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
     expect(jobs[0].target.payload.text).toContain('WAYLAND_OUTPUT_DIR');
   });
 
-  it('stops the run publishing into artifacts/cron_<uuid>/ while its prompt reads artifacts/market/', async () => {
-    const def = routine('weekday-morning-report');
+  it('stops the run publishing into artifacts/cron_<uuid>/ while its prompt reads artifacts/marketing/', async () => {
+    const def = routine('weekly-competitor-watch');
     const jobs = [legacyJob({ id: 'cron_88ab12cd', routineId: def.id, workflow: def.workflow, inputs: def.inputs! })];
 
     // The defect, verbatim: the write side falls back to the job id while the
-    // prompt's own output_dir names `artifacts/market/`.
+    // prompt's own last_scan_path names `artifacts/marketing/`.
     expect(artifactSeriesForJob(jobs[0])).toBe('cron_88ab12cd');
-    expect(jobs[0].target.payload.text).toContain('artifacts/market/');
+    expect(jobs[0].target.payload.text).toContain('artifacts/marketing/');
 
     await migrateSeededRoutines(makeService(jobs), ROUTINES);
 
-    expect(artifactSeriesForJob(jobs[0])).toBe('market');
+    expect(artifactSeriesForJob(jobs[0])).toBe('marketing');
   });
 
   it('keeps the ORIGINAL prompt on the job across repeated rewrites, so the change can be undone', async () => {
@@ -358,7 +319,7 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
   });
 
   it('is idempotent: a second boot finds nothing to do', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const jobs = [legacyJob({ id: 'cron_1', routineId: def.id, workflow: def.workflow, inputs: def.inputs! })];
 
     expect(await migrateSeededRoutines(makeService(jobs), ROUTINES)).toHaveLength(1);
@@ -366,7 +327,7 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
   });
 
   it('never allocates a workspace: this runs on every boot and a folder per forgotten routine is a sweep', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const jobs = [
       legacyJob({ id: 'cron_1', routineId: def.id, workflow: def.workflow, inputs: def.inputs!, enabled: true }),
     ];
@@ -380,7 +341,7 @@ describe('an already-seeded routine is brought up to the shipped definition', ()
 
 describe('the migration refuses anything it cannot prove is its own', () => {
   it('leaves a prompt the user edited exactly as it is', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const edited = `${legacyPrompt(def.workflow, def.inputs!)}\nAlso cc me on Slack when it is done.`;
     const jobs = [
       legacyJob({ id: 'cron_1', routineId: def.id, workflow: def.workflow, inputs: def.inputs!, prompt: edited }),
@@ -396,7 +357,7 @@ describe('the migration refuses anything it cannot prove is its own', () => {
   });
 
   it('leaves a job that is not a bundled routine completely alone', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const jobs = [
       legacyJob({
         id: 'cron_user',
@@ -417,7 +378,7 @@ describe('the migration refuses anything it cannot prove is its own', () => {
       legacyJob({
         id: 'cron_gone',
         routineId: 'retired-routine',
-        workflow: 'wayland-morning-report',
+        workflow: 'wayland-competitor-watch',
         inputs: { a: 'b' },
       }),
     ];
@@ -425,7 +386,7 @@ describe('the migration refuses anything it cannot prove is its own', () => {
   });
 
   it('never rewrites a series that is already declared', async () => {
-    const def = routine('weekday-morning-report');
+    const def = routine('weekly-competitor-watch');
     const jobs = [
       legacyJob({
         id: 'cron_1',
@@ -442,7 +403,7 @@ describe('the migration refuses anything it cannot prove is its own', () => {
 });
 
 describe('the seeder-generated fingerprint', () => {
-  const def = routine('weekday-morning-report');
+  const def = routine('weekly-competitor-watch');
 
   it('accepts the old shape and the new shape, and nothing in between', () => {
     expect(isSeederGeneratedPrompt(legacyPrompt(def.workflow, def.inputs!), def)).toBe(true);
@@ -464,27 +425,30 @@ describe('the seeder-generated fingerprint', () => {
   it('accepts a RETIRED input key, and only the ones actually retired', () => {
     // Retiring an input otherwise makes every prompt already on disk fail the
     // fingerprint, so the migration refuses to touch the rows the retirement
-    // was for. `watchlist_path`/`positions_path` are the retired pair.
-    const withRetired = legacyPrompt(def.workflow, {
-      watchlist_path: '~/wayland/market/watchlist.csv',
-      positions_path: '~/wayland/market/positions.csv',
-      ...def.inputs!,
-    });
-    expect(isSeederGeneratedPrompt(withRetired, def)).toBe(true);
+    // was for.
+    const withRetired = legacyPrompt(def.workflow, { legacy_input: 'x', ...def.inputs! });
+    expect(isSeederGeneratedPrompt(withRetired, def)).toBe(false);
 
-    // KNOWN-NEGATIVE CONTROL: a key that was never ours is still a user edit.
-    const withInvented = legacyPrompt(def.workflow, { ...def.inputs!, slack_channel: '#ops' });
-    expect(isSeederGeneratedPrompt(withInvented, def)).toBe(false);
+    RETIRED_ROUTINE_INPUT_KEYS[def.id] = ['legacy_input'];
+    try {
+      expect(isSeederGeneratedPrompt(withRetired, def)).toBe(true);
 
-    // ...and a retired key on a DIFFERENT routine is not accepted either.
-    const other = routine('friday-weekly-review');
-    expect(
-      isSeederGeneratedPrompt(legacyPrompt(other.workflow, { ...other.inputs!, watchlist_path: 'x' }), other)
-    ).toBe(false);
+      // KNOWN-NEGATIVE CONTROL: a key that was never ours is still a user edit.
+      const withInvented = legacyPrompt(def.workflow, { ...def.inputs!, slack_channel: '#ops' });
+      expect(isSeederGeneratedPrompt(withInvented, def)).toBe(false);
+
+      // ...and a retired key on a DIFFERENT routine is not accepted either.
+      const other = routine('friday-weekly-review');
+      expect(
+        isSeederGeneratedPrompt(legacyPrompt(other.workflow, { ...other.inputs!, legacy_input: 'x' }), other)
+      ).toBe(false);
+    } finally {
+      delete RETIRED_ROUTINE_INPUT_KEYS[def.id];
+    }
   });
 
   it('rejects a prompt for a different workflow, an added line, a dropped input and an added one', () => {
-    const { output_dir: _dropped, ...fewer } = def.inputs!;
+    const { last_scan_path: _dropped, ...fewer } = def.inputs!;
 
     expect(isSeederGeneratedPrompt(legacyPrompt('some-other-workflow', def.inputs!), def)).toBe(false);
     expect(isSeederGeneratedPrompt(`${legacyPrompt(def.workflow, def.inputs!)}\nand email it`, def)).toBe(false);

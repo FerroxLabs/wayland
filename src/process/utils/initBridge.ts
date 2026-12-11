@@ -168,6 +168,13 @@ const cronReadyPromise = cronService
       console.warn('[initBridge] Seeded routine migration skipped:', error);
     }
     try {
+      const { removeRetiredSeededRoutine } = await import('@process/services/cron/retiredRoutines');
+      const removed = await removeRetiredSeededRoutine(cronService);
+      if (removed.length > 0) console.info(`[initBridge] Removed ${removed.length} retired seeded routine job(s)`);
+    } catch (error) {
+      console.warn('[initBridge] Retired routine cleanup skipped:', error);
+    }
+    try {
       const jobs = await cronService.listJobs();
       const backends = jobs
         .filter((job) => job.enabled)

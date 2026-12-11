@@ -416,18 +416,18 @@ describe('checkMcpServers', () => {
   });
 
   /**
-   * The failure this exists for: tvcontrol 2.2.1 answered the MCP handshake
+   * The failure this exists for: a connector release answered the MCP handshake
    * from its CLI router and published nothing, and a later zod-4 fault emptied
    * its tool list while the connection stayed green. Counting servers alone
    * reports both as healthy.
    */
   it('names a server that connects but publishes no tools', async () => {
     const result = await checkMcpServers({
-      listServers: async () => [mcpServer({ id: 'mcp_tvcontrol', name: 'tvcontrol' })],
+      listServers: async () => [mcpServer({ id: 'mcp_sample_connector', name: 'sample-connector' })],
       testConnection: async () => ({ success: true, tools: [] }),
     });
     expect(result.status).toBe('warn');
-    expect(result.detail).toContain('mcp_tvcontrol');
+    expect(result.detail).toContain('mcp_sample_connector');
     expect(result.detail).toContain('no tools');
   });
 

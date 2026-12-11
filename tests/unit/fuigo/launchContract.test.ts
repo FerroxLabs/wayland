@@ -122,7 +122,6 @@ vi.mock('@process/task/MessageMiddleware', () => ({
 vi.mock('@process/task/ThinkTagDetector', () => ({ stripThinkTags: vi.fn((x: unknown) => x) }));
 vi.mock('@process/utils/initAgent', () => ({
   hasNativeSkillSupport: vi.fn(() => false),
-  repairStagedTideSkill: vi.fn(async () => {}),
 }));
 vi.mock('@process/task/agentUtils', () => ({
   buildFirstMessageRulesWithSkillsIndex: vi.fn(() => Promise.resolve({ rules: '', loadedSkills: [] })),

@@ -17,10 +17,8 @@ import { describe, it, expect } from 'vitest';
 import {
   assistantDisplayName,
   enableSkillForAssistant,
-  SMART_TRADER_ASSISTANT_ID,
   type EnableSkillIo,
 } from '@process/services/skills/enableSkillForAssistant';
-import { ASSISTANT_PRESETS } from '@/common/config/presets/assistantPresets';
 
 type Rec = { id?: string; name?: string; enabledSkills?: string[]; [k: string]: unknown };
 
@@ -51,20 +49,20 @@ describe('enableSkillForAssistant', () => {
     const h = io([
       { id: 'builtin-other', name: 'Other', enabledSkills: ['a'] },
       {
-        id: 'builtin-smart-trader',
-        name: 'Smart Trader',
-        enabledSkills: ['tvcontrol-setup'],
+        id: 'builtin-sample',
+        name: 'Sample Assistant',
+        enabledSkills: ['sample-skill'],
         avatar: 'x',
         enabled: true,
       },
     ]);
 
-    expect(await enableSkillForAssistant('builtin-smart-trader', 'tide-morning-brief', h)).toBe(true);
+    expect(await enableSkillForAssistant('builtin-sample', 'sample-pack', h)).toBe(true);
 
-    const target = h.state().find((a) => a.id === 'builtin-smart-trader')!;
-    expect(target.enabledSkills).toEqual(['tvcontrol-setup', 'tide-morning-brief']);
+    const target = h.state().find((a) => a.id === 'builtin-sample')!;
+    expect(target.enabledSkills).toEqual(['sample-skill', 'sample-pack']);
     // Neighbouring fields survive the read-modify-write.
-    expect(target.name).toBe('Smart Trader');
+    expect(target.name).toBe('Sample Assistant');
     expect(target.avatar).toBe('x');
     expect(target.enabled).toBe(true);
     // ...and the OTHER assistant is untouched, including its own skills.
@@ -112,7 +110,7 @@ describe('enableSkillForAssistant', () => {
     // Because the mutator now runs against CURRENT state inside the critical
     // section, the interleaving cannot lose the edit.
     let state: Rec[] = [
-      { id: 'builtin-smart-trader', name: 'Smart Trader', enabledSkills: [] },
+      { id: 'builtin-sample', name: 'Sample Assistant', enabledSkills: [] },
       { id: 'b', name: 'B' },
     ];
     const h: EnableSkillIo = {
@@ -124,39 +122,26 @@ describe('enableSkillForAssistant', () => {
       },
     };
 
-    expect(await enableSkillForAssistant('builtin-smart-trader', 'tide-morning-brief', h)).toBe(true);
-    expect(state.map((a) => a.id)).toEqual(['builtin-smart-trader', 'c']);
-    expect(state.find((a) => a.id === 'builtin-smart-trader')!.enabledSkills).toEqual(['tide-morning-brief']);
-  });
-
-  it('the shipped constant matches a REAL preset, under the real builtin- prefix', async () => {
-    // Guards the one thing the unit tests above cannot: that the id the apply
-    // path uses corresponds to an assistant that actually ships. A wrong value
-    // fails CLOSED and silently - the pack installs and is never switched on -
-    // so it is tied to the preset list here rather than eyeballed.
-    const preset = ASSISTANT_PRESETS.find((p) => `builtin-${p.id}` === SMART_TRADER_ASSISTANT_ID);
-    expect(preset, `no shipped preset yields ${SMART_TRADER_ASSISTANT_ID}`).toBeTruthy();
-    expect(preset!.id).toBe('smart-trader');
-
-    const h = io([{ id: SMART_TRADER_ASSISTANT_ID, name: 'Smart Trader' }]);
-    expect(await enableSkillForAssistant(SMART_TRADER_ASSISTANT_ID, 'tide-morning-brief', h)).toBe(true);
+    expect(await enableSkillForAssistant('builtin-sample', 'sample-pack', h)).toBe(true);
+    expect(state.map((a) => a.id)).toEqual(['builtin-sample', 'c']);
+    expect(state.find((a) => a.id === 'builtin-sample')!.enabledSkills).toEqual(['sample-pack']);
   });
 });
 
 describe('assistantDisplayName', () => {
   /**
-   * `enabledFor` carries an ID. `builtin-smart-trader` is not something to show
+   * `enabledFor` carries an ID. `builtin-sample` is not something to show
    * a buyer, and the import modal now tells them where their skill went - so
    * the label has to resolve, and has to fail soft when it cannot.
    */
   it('resolves the assistant name', async () => {
-    const store = io([{ id: 'builtin-smart-trader', name: 'Smart Trader', enabledSkills: [] }]);
-    await expect(assistantDisplayName('builtin-smart-trader', store)).resolves.toBe('Smart Trader');
+    const store = io([{ id: 'builtin-sample', name: 'Sample Assistant', enabledSkills: [] }]);
+    await expect(assistantDisplayName('builtin-sample', store)).resolves.toBe('Sample Assistant');
   });
 
   it('reads without writing', async () => {
-    const store = io([{ id: 'builtin-smart-trader', name: 'Smart Trader', enabledSkills: [] }]);
-    await assistantDisplayName('builtin-smart-trader', store);
+    const store = io([{ id: 'builtin-sample', name: 'Sample Assistant', enabledSkills: [] }]);
+    await assistantDisplayName('builtin-sample', store);
     expect(store.written).toEqual([]);
   });
 
@@ -172,6 +157,6 @@ describe('assistantDisplayName', () => {
         throw new Error('storage down');
       },
     };
-    await expect(assistantDisplayName('builtin-smart-trader', broken)).resolves.toBeNull();
+    await expect(assistantDisplayName('builtin-sample', broken)).resolves.toBeNull();
   });
 });

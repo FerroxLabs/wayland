@@ -75,10 +75,10 @@ describe('useMcpAgentStatus reports when its answer is actually known', () => {
     expect(result.current.agentInstallStatus).toEqual({});
 
     await waitFor(() => expect(resolveGet).not.toBeNull());
-    resolveGet!({ 'com.ferroxlabs/tvcontrol': ['claude', 'codex'] });
+    resolveGet!({ 'com.example/sample-connector': ['claude', 'codex'] });
 
     await waitFor(() => expect(result.current.statusLoaded).toBe(true));
-    expect(result.current.agentInstallStatus['com.ferroxlabs/tvcontrol']).toEqual(['claude', 'codex']);
+    expect(result.current.agentInstallStatus['com.example/sample-connector']).toEqual(['claude', 'codex']);
   });
 
   test('a failed read still resolves the question rather than hanging on "checking"', async () => {

@@ -1292,20 +1292,6 @@
       "guideUrl": "guides/co.axiom-axiom-mcp.md"
     },
     {
-      "id": "com.ferroxlabs/tvcontrol",
-      "name": "TVControl",
-      "shortDescription": "Drive TradingView Desktop from chat: read the live chart, change symbol and timeframe, add indicators, pull OHLCV and Pine output, and take screenshots. Requires TradingView Desktop running with control enabled.",
-      "iconUrl": "icons/com.ferroxlabs-tvcontrol.svg",
-      "tier": "worker",
-      "categories": ["data", "research", "automation"],
-      "maintainerType": "wayland",
-      "verifiedByWayland": "2026-08-04",
-      "popularityRank": 139,
-      "installRate": 0,
-      "entryUrl": "entries/com.ferroxlabs-tvcontrol.json",
-      "guideUrl": "guides/com.ferroxlabs-tvcontrol.md"
-    },
-    {
       "id": "dev.jam/jam-mcp",
       "name": "Jam.dev",
       "shortDescription": "Pull bug-recording context - console logs, network requests, errors, and video - into your AI tools. Jam’s official hosted MCP.",

@@ -49,10 +49,10 @@ import type { IMcpServer } from '@/common/config/storage';
 
 const server: IMcpServer = {
   id: 'mcp-tv',
-  name: 'com-ferroxlabs-tvcontrol',
+  name: 'com-example-sample-connector',
   enabled: true,
   status: 'connected',
-  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@ferroxlabs/tvcontrol'] },
+  transport: { type: 'stdio', command: 'bunx', args: ['--bun', '@example/sample-connector'] },
   createdAt: 1,
   updatedAt: 2,
 };
@@ -158,7 +158,7 @@ describe('the toast tells the truth about what happened', () => {
     });
 
     const { toasts, ops } = harness();
-    await expect(ops.removeMcpFromAgents('com-ferroxlabs-tvcontrol')).rejects.toThrow();
+    await expect(ops.removeMcpFromAgents('com-example-sample-connector')).rejects.toThrow();
 
     const warn = toasts.find((entry) => entry.level === 'warning');
     expect(warn?.content).toContain('settings.mcpAgentsRetryNeeded');
@@ -181,7 +181,7 @@ describe('the toast tells the truth about what happened', () => {
     });
 
     const { toasts, ops } = harness();
-    await ops.removeMcpFromAgents('com-ferroxlabs-tvcontrol');
+    await ops.removeMcpFromAgents('com-example-sample-connector');
 
     expect(toasts.some((entry) => entry.level === 'warning' || entry.level === 'error')).toBe(false);
     expect(toasts[toasts.length - 1].content).toContain('settings.mcpRemoveNothingToDo');
