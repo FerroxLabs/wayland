@@ -168,8 +168,11 @@ describe('killChild on Windows (taskkill tree-kill)', () => {
     expect(treeOpts).toMatchObject({ windowsHide: true, timeout: 5000 });
     expect(treeArgs.filter((a: string) => /^[0-9]+$/.test(a))).toEqual(['4300', '4400']);
 
+    // Nothing below the root is exempt, so the root gets /T as well: the table
+    // can be up to a second stale, and only the root's own /T reaches a child
+    // spawned after it was taken.
     const [, restArgs] = taskkillCalls[1];
-    expect(restArgs).not.toContain('/T');
+    expect(restArgs).toContain('/T');
     expect(restArgs.filter((a: string) => /^[0-9]+$/.test(a))).toEqual(['4242']);
 
     const allKilled = taskkillCalls.flatMap((c) => c[1].filter((a: string) => /^[0-9]+$/.test(a)));

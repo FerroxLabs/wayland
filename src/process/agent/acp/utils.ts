@@ -110,7 +110,7 @@ export async function killChild(
       // Deepest-first, root last.
       const rest = [...plan.single].reverse();
       rest.push(pid);
-      await runTaskkill(['/F', ...rest.flatMap((p) => ['/PID', String(p)])]);
+      await runTaskkill(['/F', ...(plan.rootTreeKill ? ['/T'] : []), ...rest.flatMap((p) => ['/PID', String(p)])]);
 
       for (const dpid of plan.pruned) {
         await waitForProcessExit(dpid, 2000);
@@ -282,6 +282,12 @@ export interface Win32KillPlan {
   single: number[];
   /** Every pid expected dead afterwards; the liveness proof still covers all. */
   pruned: number[];
+  /**
+   * No exempt process anywhere below the root, so the root itself gets `/T`.
+   * The table can be up to a second stale, and a child spawned after it was
+   * taken is in no list: only the root's own `/T` reaches that child's tree.
+   */
+  rootTreeKill: boolean;
 }
 
 export function _win32KillPlanFromProcTable(
@@ -350,7 +356,7 @@ export function _win32KillPlanFromProcTable(
   };
   walk(rootPid);
 
-  return { treeKill, single, pruned };
+  return { treeKill, single, pruned, rootTreeKill: !hasExemptBelow(rootPid) };
 }
 
 /**
