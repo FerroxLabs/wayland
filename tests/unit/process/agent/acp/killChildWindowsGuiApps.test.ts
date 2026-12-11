@@ -34,14 +34,14 @@ const ANCHORS = {
   userWritable: ['c:\\users\\trader\\appdata\\local\\sampleapp\\sampleapp.exe'],
 };
 
-const TV_MSIX = 'C:\\Program Files\\WindowsApps\\Sample.Desktop_3.1.0_x64__v\\SampleApp.exe';
-const TV_LOCAL = 'C:\\Users\\trader\\AppData\\Local\\SampleApp\\SampleApp.exe';
+const APP_MSIX = 'C:\\Program Files\\WindowsApps\\Sample.Desktop_3.1.0_x64__v\\SampleApp.exe';
+const APP_LOCAL = 'C:\\Users\\trader\\AppData\\Local\\SampleApp\\SampleApp.exe';
 
 const TABLE = [
   '100 4 C:\\Users\\trader\\AppData\\Local\\Programs\\Wayland\\fuigo.exe',
   '200 100 C:\\Program Files\\nodejs\\node.exe',
-  `300 200 ${TV_MSIX}`,
-  `301 300 ${TV_MSIX}`, // helper shares the exe path on Windows
+  `300 200 ${APP_MSIX}`,
+  `301 300 ${APP_MSIX}`, // helper shares the exe path on Windows
   '201 100 C:\\Windows\\System32\\cmd.exe',
   '202 201 C:\\Windows\\System32\\where.exe',
   '203 100 ', // NULL ExecutablePath -> unknown -> must still be collected
@@ -96,19 +96,19 @@ describe('the Windows anchor set refuses forgeries the macOS regex never had to'
   it('matches case-insensitively, because Windows paths are', async () => {
     // Asserted so nobody "fixes" this back to the macOS regex's case-sensitivity:
     // on Windows that would make the exemption trivially evadable AND unreliable.
-    const exempt = await _resolveWin32ExemptPaths([TV_MSIX.toUpperCase()], never, ANCHORS);
+    const exempt = await _resolveWin32ExemptPaths([APP_MSIX.toUpperCase()], never, ANCHORS);
     expect(exempt.size).toBe(1);
   });
 });
 
 describe('a user-writable install is exempt only with a valid signature', () => {
   it('exempts %LOCALAPPDATA% when Authenticode is Valid', async () => {
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], always, ANCHORS);
-    expect(exempt.has(TV_LOCAL.toLowerCase())).toBe(true);
+    const exempt = await _resolveWin32ExemptPaths([APP_LOCAL], always, ANCHORS);
+    expect(exempt.has(APP_LOCAL.toLowerCase())).toBe(true);
   });
 
   it('refuses %LOCALAPPDATA% when the signature is not valid', async () => {
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], never, ANCHORS);
+    const exempt = await _resolveWin32ExemptPaths([APP_LOCAL], never, ANCHORS);
     expect(exempt.size).toBe(0);
   });
 
@@ -116,7 +116,7 @@ describe('a user-writable install is exempt only with a valid signature', () => 
     const boom = async () => {
       throw new Error('powershell blocked by policy');
     };
-    const exempt = await _resolveWin32ExemptPaths([TV_LOCAL], boom, ANCHORS);
+    const exempt = await _resolveWin32ExemptPaths([APP_LOCAL], boom, ANCHORS);
     expect(exempt.size).toBe(0);
   });
 
@@ -125,7 +125,7 @@ describe('a user-writable install is exempt only with a valid signature', () => 
     // signature call would be pure cost on every engine teardown.
     let called = 0;
     await _resolveWin32ExemptPaths(
-      [TV_MSIX],
+      [APP_MSIX],
       async () => {
         called += 1;
         return true;
@@ -138,18 +138,19 @@ describe('a user-writable install is exempt only with a valid signature', () => 
 
 describe('the shipped anchor set', () => {
   it('is empty, so nothing is exempt by default', async () => {
-    const exempt = await _resolveWin32ExemptPaths([TV_MSIX, TV_LOCAL], always);
+    const exempt = await _resolveWin32ExemptPaths([APP_MSIX, APP_LOCAL], always);
     expect(exempt.size).toBe(0);
   });
 });
 
 describe('the kill plan keeps /T away from the ancestors of an exempt process', () => {
-  const isExempt = (command: string) => command === TV_MSIX;
+  const isExempt = (command: string) => command === APP_MSIX;
 
   it('tree-kills exempt-free subtrees, single-kills the path down to the exempt app, spares it', () => {
     const plan = _win32KillPlanFromProcTable(TABLE, 100, isExempt);
     expect(plan.treeKill.sort()).toEqual([201, 203]);
     expect(plan.single).toEqual([200]);
+    expect(plan.rootTreeKill).toBe(false);
     expect(plan.pruned).toEqual(expect.arrayContaining([200, 201, 202, 203]));
     expect(plan.pruned).not.toContain(300);
     expect(plan.pruned).not.toContain(301);
@@ -160,5 +161,12 @@ describe('the kill plan keeps /T away from the ancestors of an exempt process', 
     const plan = _win32KillPlanFromProcTable(TABLE, 100, () => false);
     expect(plan.single).toEqual([]);
     expect(plan.treeKill.sort()).toEqual([200, 201, 203]);
+    expect(plan.rootTreeKill).toBe(true);
+  });
+
+  it('tree-kills the root when the table predates it, so its late children still die', () => {
+    // A cached table taken before the root was spawned has no row for it.
+    const plan = _win32KillPlanFromProcTable(TABLE, 4242, isExempt);
+    expect(plan).toEqual({ treeKill: [], single: [], pruned: [], rootTreeKill: true });
   });
 });
