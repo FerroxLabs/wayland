@@ -1,7 +1,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 
 const { UNTRUSTED_GATES, promoteCandidateGateEvidence } =
@@ -159,10 +159,20 @@ describe('protected release trust-root job separation', () => {
       /M8J_GATE_HANDOFF_INVALID:log-digest-mismatch:tests/
     );
 
-    const severe = fixture({ vulnerable: [{ id: 7, severity: 'high' }] });
-    expect(() => promoteCandidateGateEvidence(severe.root, join(severe.root, 'severe-out'), context)).toThrow(
-      /M8I_SEVERE_DEPENDENCY_FINDINGS/
-    );
+    // Severity handling, not the acceptance review deadline, is under test here.
+    const { reviewedUntil } = require('../../../scripts/supply-chain/accepted-dependency-advisories.json') as {
+      reviewedUntil: string;
+    };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${reviewedUntil}T00:00:00Z`));
+    try {
+      const severe = fixture({ vulnerable: [{ id: 7, severity: 'high' }] });
+      expect(() => promoteCandidateGateEvidence(severe.root, join(severe.root, 'severe-out'), context)).toThrow(
+        /M8I_SEVERE_DEPENDENCY_FINDINGS/
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('rejects unknown fields and symlinked evidence from the untrusted job', () => {
