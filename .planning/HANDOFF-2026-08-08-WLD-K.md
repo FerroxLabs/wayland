@@ -123,8 +123,8 @@ VMs, so uninstall-by-manifest (INS-05) is what protects them.
 - `prek run --all-files` is forbidden. No history rewriting. No AI attribution trailers.
 - gh writes must be **FerroxLabs** (drifts to TradeCanyon). No backticks in gh/wl comment bodies.
 - Never touch `/Users/seandonahoe/dev/wayland/app` — the canonical tree. Work stays in the worktree.
-- the connector's `ui_evaluate` stays behind `TV_MCP_ADVANCED=1`.
-- **Do not drive Sean's live the chart app chart into a changed state.** Prefer read-only tools;
+- The connector's `ui_evaluate` stays behind its advanced-mode flag.
+- **Do not drive Sean's live chart into a changed state.** Prefer read-only tools;
   record and restore if you must change symbol/timeframe. This has bitten before.
 
 ## 10. Method rules that earned their place this milestone

@@ -28,9 +28,9 @@ rather than after a restart.
 Classic or Cockpit, offered up front instead of buried in settings. Pick once,
 change whenever, and Wayland remembers.
 
-## the connector as a first-class connector
+## The connector as a first-class connector
 
-Install it from the Library and drive a live the chart app chart with 101 tools.
+Install it from the Library and drive a live chart with 101 tools.
 Pinned to a verified version, on macOS, Windows and Linux.
 
 ## Teams that hold together

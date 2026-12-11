@@ -21,14 +21,14 @@ first**, not a fix — the tests decide which defect is real before anyone write
 ## Symptom, reproduced twice end to end
 
 Real conversation, real model (`flux-pinned-claude-sonnet`), Wayland Core backend, an MCP
-server (`the connector`, 101 tools) connected and healthy, a live the chart app chart to act on.
+server (`the connector`, 101 tools) connected and healthy, a live chart to act on.
 Prompt: read the chart, then change the symbol.
 
 **The chart never moved, in either run.** From the Desktop log:
 
 ```
 13:12:43.625  [wcore] [mcp] Connected to 'the connector': 101 tools, resources=false
-13:14:08.627  [ToolSearch success] No deferred tools matching "the connector the chart app chart" found.
+13:14:08.627  [ToolSearch success] No deferred tools matching "the connector chart" found.
 13:14:12.593  [ToolSearch success] No deferred tools matching "the chart app" found.
 13:14:12.593  [ToolSearch success] No deferred tools matching "chart symbol MCP" found.
 ```
@@ -50,7 +50,7 @@ let desc_l = def.description.to_lowercase();
 if name_l.contains(&query_lower) || desc_l.contains(&query_lower) {
 ```
 
-`query_lower` is the entire query string. So `"the connector the chart app chart"` must appear
+`query_lower` is the entire query string. So `"the connector chart"` must appear
 **verbatim** inside one tool's name or description. No real tool description contains a
 model-authored natural-language phrase, so a model that searches the way models actually
 search gets nothing back.
@@ -132,14 +132,14 @@ guard that stops the substring behaviour coming back.
 
 If this lands in the current RC it ships with the Core already being built. If it waits, that
 RC ships a Core in which **no MCP server is discoverable in a chat session** — and an MCP
-server driving live the chart app charts is the centrepiece of the Master Class this is for.
+server driving live charts is the centrepiece of the Master Class this is for.
 Missing the RC means another Core release cycle for something already understood.
 
 ---
 
-## Scope note — this is not the connector-specific
+## Scope note — this is not connector-specific
 
-the connector is simply where we noticed. The mechanism is generic: MCP proxies stay deferred
+The connector is simply where we noticed. The mechanism is generic: MCP proxies stay deferred
 (`crates/wcore-tools/src/registry.rs:268-269`), and `fold_deferred_into_catalog`
 (`registry.rs:302-318`) removes every deferred def from the outbound `tools[]` array. So
 `ToolSearch` is the sole discovery path for **every** MCP server, not just this one.
@@ -161,7 +161,7 @@ Lower priority, logged here so they are not lost. Neither is being asked for in 
 
 ## Reproduction, if Core wants to see it directly
 
-1. `npm install -g the bundled connector@2.2.1` (MIT, published, 101 tools over stdio).
+1. `npm install -g the-bundled-connector@2.2.1` (MIT, published, 101 tools over stdio).
 2. Launch the chart app with `--remote-debugging-port=9222`
    (`scripts/launch_tv_debug_mac.sh 9222` in the package).
 3. Confirm the server itself is healthy, independent of Core — it answers `tools/list` with

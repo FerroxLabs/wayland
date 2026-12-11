@@ -629,7 +629,7 @@ planning. A requirement's evidence may cite only what was actually run.
   Never touch the signing pipeline. No forged attestations; any new flag defaults OFF.
 - `migrations.ts` `aionrs` SQL literals never change. `FoundrySkills` / `foundry-skills` is never
   renamed. `prek run --all-files` is forbidden. No history rewriting. No AI attribution trailers.
-- the connector's `ui_evaluate` stays disabled behind `TV_MCP_ADVANCED=1`; no packet flips it.
+- The connector's `ui_evaluate` stays disabled behind its advanced-mode flag; no packet flips it.
 
 ---
 

@@ -153,7 +153,7 @@ seven assets exist.
 
 ## Status our side
 
-- the connector is **not** implicated. 2.2.2 connects with 101 tools the moment trust is
+- The connector is **not** implicated. 2.2.2 connects with 101 tools the moment trust is
   granted. The catalog install path works end to end from the Library.
 - W-0 (ToolSearch/MCP discovery) is confirmed FIXED in rc.2 — verified standalone: prompt →
   ToolSearch → `chart_get_state` → `chart_set_symbol`, chart physically moved.
