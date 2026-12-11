@@ -255,6 +255,15 @@ function extractZip(zipPath, outputDir) {
   ensureDirectory(outputDir);
 
   if (process.platform === 'win32') {
+    // The built-in tar.exe (bsdtar) first: on the 2026-12 windows-2022 image
+    // Expand-Archive exits 0 yet leaves no bun.exe behind.
+    const systemTar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    try {
+      runCommand(systemTar, ['-xf', zipPath, '-C', outputDir]);
+      return;
+    } catch (error) {
+      console.warn(`tar.exe could not extract ${zipPath}, falling back to Expand-Archive: ${error.message}`);
+    }
     const psScript = `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${outputDir.replace(/'/g, "''")}' -Force`;
     runCommand('powershell', ['-NoProfile', '-NonInteractive', '-Command', psScript]);
     return;
@@ -387,7 +396,12 @@ function downloadRuntimeIntoCache(cacheRuntimeDir, platform, arch, version, vari
   const runtimeFiles = getRequiredRuntimeFiles(platform);
   const runtimeDir = findRuntimeDirectory(extractedDir, runtimeFiles);
   if (!runtimeDir) {
-    throw new Error(`Downloaded bun archive does not contain expected files: ${runtimeFiles.join(', ')}`);
+    const found = [extractedDir, ...listDirectoriesRecursive(extractedDir)].flatMap((dir) =>
+      fs.readdirSync(dir).map((name) => path.relative(extractedDir, path.join(dir, name)))
+    );
+    throw new Error(
+      `Downloaded bun archive does not contain expected files: ${runtimeFiles.join(', ')} (extracted: ${found.join(', ') || 'nothing'})`
+    );
   }
   if (!verifyRuntimeBinary(runtimeDir, expectedBinary)) {
     throw new Error(`Extracted Bun binary does not match trusted size/SHA-256 authority for ${assetName}.`);
