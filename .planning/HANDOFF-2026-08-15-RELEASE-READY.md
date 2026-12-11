@@ -175,7 +175,7 @@ aggregators are.
 **603 passed / 20 failed / 196 skipped / 4 did not run**, full suite, 1.3h.
 Previous recorded baseline was 85 failed / 535 passed, so 85 -> 20.
 
-The machine sat at load 30-47 for the whole run (Chrome + tvcontrol, left
+The machine sat at load 30-47 for the whole run (Chrome + the connector, left
 alone deliberately - they are Sean's). So every failure was RE-RUN INDIVIDUALLY
 before being believed. That changed most of the picture:
 
@@ -216,7 +216,7 @@ to need a real model. Do not "fix" them by loosening that helper again.
   believing any e2e result about a `src/` change.
 - A full `vitest run` under load reports timeouts that are CPU starvation, not
   regressions. Check `uptime`, re-run the file alone. This machine sat at load
-  30-46 throughout (Chrome + tvcontrol).
+  30-46 throughout (Chrome + the connector).
 - `rtk` silently truncates: `git log` returned 50 rows for a 422-commit range
   here [V]. Use `rtk proxy git ...` for enumeration and `/usr/bin/wc`.
 - `pgrep -f "<pattern>"` in a wait loop MATCHES THE WAITING SHELL ITSELF and

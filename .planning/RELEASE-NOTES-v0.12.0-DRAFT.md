@@ -20,7 +20,7 @@ happened in English.
 ## A new engine under the hood
 
 Wayland Core v0.13.0 is bundled and default. Runtime MCP now negotiates cleanly,
-so connectors like TVControl come up with their full tool set on the first turn
+so connectors like the connector come up with their full tool set on the first turn
 rather than after a restart.
 
 ## You choose your shell
@@ -28,9 +28,9 @@ rather than after a restart.
 Classic or Cockpit, offered up front instead of buried in settings. Pick once,
 change whenever, and Wayland remembers.
 
-## TVControl as a first-class connector
+## the connector as a first-class connector
 
-Install it from the Library and drive a live TradingView chart with 101 tools.
+Install it from the Library and drive a live the chart app chart with 101 tools.
 Pinned to a verified version, on macOS, Windows and Linux.
 
 ## Teams that hold together

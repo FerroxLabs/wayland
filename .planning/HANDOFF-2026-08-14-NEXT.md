@@ -19,7 +19,7 @@ Core 0.13.0 "mcpfold" is integrated and live-verified [X].
 | corpus source                              | Core `release/v0.13.0 @ 9b58c893`                                                                    |
 | pin                                        | minor 14, gen/14, fixture `9d5ef0ca…`, schema `306d83e1…`, srcinputs `59b607a0…`                     |
 
-**Beat 1** [X] — Smart Trader detects and health-checks TVControl unaided.
+**Beat 1** [X] — Smart Trader detects and health-checks the connector unaided.
 **Beat 2** [X] — a real 74-row report, **0 rows carrying an error**, `mr.json` 53,345 b and
 `morning-brief.html` 78,612 b written to the workspace outbox by the agent itself, under
 `compaction = "full"`. Copy kept at `~/Downloads/wayland-morning-brief-AGENT.html`.

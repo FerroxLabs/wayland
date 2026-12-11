@@ -13,7 +13,7 @@ make Wayland Core the path a non-technical user actually succeeds on.
 
 | fact                                   | status                                                                                                                                          |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| TVControl 2.2.2                        | published; installs from the Library; 101 tools; **exonerated**                                                                                 |
+| the connector 2.2.2                    | published; installs from the Library; 101 tools; **exonerated**                                                                                 |
 | W-0 (ToolSearch cannot see MCP tools)  | **FIXED** in Core rc.2, verified standalone end to end                                                                                          |
 | Desktop + Wayland Core on 0.12.25      | works: engine boots, MCP connects, ToolSearch runs, tools callable                                                                              |
 | Desktop + Wayland Core on 0.12.26-rc.2 | **BROKEN** — every turn dies at bootstrap                                                                                                       |
@@ -27,7 +27,7 @@ make Wayland Core the path a non-technical user actually succeeds on.
 
 ## K-0 — Push the branch (do this first, it is not optional)
 
-97 commits of TVControl work, MCP publication fixes, four audit documents and three
+97 commits of the connector work, MCP publication fixes, four audit documents and three
 Core handoffs exist on one Mac and nowhere else. That machine has been up 38+ days
 with `fseventsd` at 8.6 GB.
 
@@ -48,7 +48,7 @@ profile (`envBuilder.ts:407-425`, `index.ts:497-507`).
 (`resolveActiveConfigDir()` → `WAYLAND_HOME`), not the project file.
 
 **Verified before planning:** global-config profile + symlinked skills + **no**
-trust flag → `[mcp] Connected to 'tvcontrol': 101 tools`, turn completes.
+trust flag → `[mcp] Connected to 'the connector': 101 tools`, turn completes.
 
 **This is not a workaround.** It is where launch-local, app-owned configuration
 belongs. The project file is for _project_ config; Desktop's per-conversation MCP

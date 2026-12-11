@@ -11,7 +11,7 @@ question.**
 Every Wayland Core turn in Desktop dies before it starts:
 
 ```
-[WCoreMcpAgent] Added MCP server: tvcontrol          <- publication fine
+[WCoreMcpAgent] Added MCP server: the connector          <- publication fine
 [wcore] Error: Profile '__wayland_desktop_session' not found in config
 [WCoreManager] agent bootstrap failed; turn cannot start
 ```
@@ -153,7 +153,7 @@ seven assets exist.
 
 ## Status our side
 
-- TVControl is **not** implicated. 2.2.2 connects with 101 tools the moment trust is
+- the connector is **not** implicated. 2.2.2 connects with 101 tools the moment trust is
   granted. The catalog install path works end to end from the Library.
 - W-0 (ToolSearch/MCP discovery) is confirmed FIXED in rc.2 — verified standalone: prompt →
   ToolSearch → `chart_get_state` → `chart_set_symbol`, chart physically moved.

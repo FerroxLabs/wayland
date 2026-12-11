@@ -605,7 +605,7 @@ planning. A requirement's evidence may cite only what was actually run.
 - [ ] **PRF-09**: Full suite green on the final merged state before any pass claim. Baseline to beat:
       **16,231 tests, 0 failures**.
 - [ ] **DIA-03**: A live end-to-end user sweep on the **packaged** artifact — not dev mode — covering
-      the Master Class path: install TVControl from the Library, select Wayland Core, run a prompt,
+      the Master Class path: install the connector from the Library, select Wayland Core, run a prompt,
       execute a chart tool, see the turn finish.
 
 ### Out of scope for WLD-K
@@ -629,7 +629,7 @@ planning. A requirement's evidence may cite only what was actually run.
   Never touch the signing pipeline. No forged attestations; any new flag defaults OFF.
 - `migrations.ts` `aionrs` SQL literals never change. `FoundrySkills` / `foundry-skills` is never
   renamed. `prek run --all-files` is forbidden. No history rewriting. No AI attribution trailers.
-- TVControl's `ui_evaluate` stays disabled behind `TV_MCP_ADVANCED=1`; no packet flips it.
+- the connector's `ui_evaluate` stays disabled behind `TV_MCP_ADVANCED=1`; no packet flips it.
 
 ---
 

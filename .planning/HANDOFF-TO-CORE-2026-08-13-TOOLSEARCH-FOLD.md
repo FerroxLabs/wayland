@@ -3,7 +3,7 @@
 **Severity: ships broken.** With `compaction = "full"`, a model driving a large MCP
 server cannot learn the name of a single one of its tools, and Core's own
 hydration bookkeeping silently records zero. Verified live on 0.13.0 against a
-101-tool server (TVControl): the server connects, a tool executes, and the
+101-tool server (the connector): the server connects, a tool executes, and the
 catalogue stays unreachable.
 
 **[X]** = proven by executing something. Everything else says what it is.
@@ -357,7 +357,7 @@ message unconditional.
 
 ## 5. What is NOT wrong — please don't chase these
 
-- **Not registration.** TVControl connects, reports 101 tools, and
+- **Not registration.** the connector connects, reports 101 tools, and
   `tv_health_check` returned live chart data (`NASDAQ:MU`, `1D`) [X].
 - **Not Desktop.** No tool cap anywhere in Desktop's agent code and it never sets
   a compaction level. Desktop only _reads_ the marker (`activityLabels.ts`,
@@ -406,8 +406,8 @@ Suggest a line in the 0.13.0 release note telling host authors they must consume
 - **`HYDRATED_TOOLS_CAP = 64`** (`engine.rs:1029`) with evict-oldest at
   `:17035-17043` plus the MCP-budget demotion at `:16938-16961`: hydrating past
   the cap silently un-admits earlier tools. Same failure surface, next report.
-- Sean's `config.toml` carries **two** TVControl entries —
-  `[mcp.servers.tvcontrol]` and `[mcp.servers."com.ferroxlabs-tvcontrol"]`.
+- Sean's `config.toml` carries **two** the connector entries —
+  `[mcp.servers.the connector]` and `[mcp.servers."com.ferroxlabs-the connector"]`.
   Flagging, not diagnosing.
 
 ---
@@ -430,7 +430,7 @@ surviving field values.
 
 ## 9. Why this is urgent
 
-The Master Class demo is Wayland Desktop driving TradingView through Wayland
+The Master Class demo is Wayland Desktop driving the chart app through Wayland
 Core. Smart Trader needs `chart_set_symbol`, `indicator_add_from_search` and
 `watchlist_import`. All three are deferred, all three are currently
 undiscoverable, and the assistant behaves correctly by refusing to guess.

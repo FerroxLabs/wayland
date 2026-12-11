@@ -48,7 +48,7 @@ discipline here.
   `DEFAULT_WCORE_VERSION`.** That bump is a separate, deliberate act and is Sean's call.
 - A chat workspace that is NOT trusted by Core (the default for an ordinary user's project dir) —
   this is the condition that triggered the whole milestone.
-- TVControl 2.2.2 installed from the Library.
+- the connector 2.2.2 installed from the Library.
 - **Back up your real global `config.toml` before starting.** K-01 mutates it by design. The whole
   packet exists to do that safely, but verify with a copy in hand the first time.
 
@@ -58,7 +58,7 @@ discipline here.
 
 The headline claim: Desktop drives Wayland Core on both engines.
 
-1. Fresh profile, Wayland Core selected, one prompt, execute a TVControl tool.
+1. Fresh profile, Wayland Core selected, one prompt, execute a the connector tool.
 2. Repeat on **0.12.25**.
 3. Repeat on **0.12.26 stable** (`WCORE_VERSION=v0.12.26`). Note the bundled binary on disk also
    reports `0.12.26` but is the rc.2 artifact from earlier testing — confirm which build each run
